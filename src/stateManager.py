@@ -4,7 +4,6 @@ import state as State
 
 class StateManager():
 	def __init__(self,conns):
-		self.curState = []
 		self.newStates = []
 		self.states = []
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
@@ -14,7 +13,6 @@ class StateManager():
 		self.nRoutes = len(self.numJob)	# total num of routes (conns/phases/stages)
 		self.jobIdx = 0
 		self.stateIdx = 0
-		self.routeIdx = 0
 		print 'numJob: ', self.numJob
 		self.initStates()
 
@@ -28,15 +26,15 @@ class StateManager():
 		self.stateIdx = 0
 
 	def hasNewStates(self):
-		print "in hasNewStates... len_of_newStates:{} stateIdx:{} total_jobs:{}".format(len(self.newStates), self.stateIdx, self.nJobs)
-		print 'len_of_self.newStates:{}'.format(len(self.newStates))
+		# print "in hasNewStates... len_of_newStates:{} stateIdx:{} total_jobs:{}".format(len(self.newStates), self.stateIdx, self.nJobs)
+		# print 'len_of_self.newStates:{}'.format(len(self.newStates))
 		if len(self.newStates) > 0:
 			return True
-		elif self.jobIdx == self.nJobs:
+		elif self.jobIdx >= self.nJobs:
 			return False
 		else:
 			self.genNewStates()
-			print "{} new states are generated.".format(len(self.newStates))
+			# print "{} new states are generated.".format(len(self.newStates))
 			return True
 
 	def genNewStates(self):
@@ -69,26 +67,26 @@ class StateManager():
 	# for future exploration
 	# note: each state's parents are also generated here
 	# alg complexity = searchSpace
-	def genAllStates(self):
-		self.initStates()
-		startIdx = 0
-		endIdx = 1
-		for i in range(self.nJobs):
-			for sIdx in range(startIdx,endIdx):
-				parentState = self.states[sIdx]
-				for j in range(self.nRoutes):
-					newState = State.State(list(parentState.stateList))
-					if newState.getVal(j) == self.numJob[j]:
-						continue
-					newState.addVal(j, 1)
-					if not newState in self.states:
-						newState.addParentState(j,parentState)
-						self.states.append(newState)
-					else:
-						idx = self.states.index(newState)
-						self.states[idx].addParentState(j,parentState)
-			startIdx = endIdx
-			endIdx = len(self.states)
+	# def genAllStates(self):
+	# 	self.initStates()
+	# 	startIdx = 0
+	# 	endIdx = 1
+	# 	for i in range(self.nJobs):
+	# 		for sIdx in range(startIdx,endIdx):
+	# 			parentState = self.states[sIdx]
+	# 			for j in range(self.nRoutes):
+	# 				newState = State.State(list(parentState.stateList))
+	# 				if newState.getVal(j) == self.numJob[j]:
+	# 					continue
+	# 				newState.addVal(j, 1)
+	# 				if not newState in self.states:
+	# 					newState.addParentState(j,parentState)
+	# 					self.states.append(newState)
+	# 				else:
+	# 					idx = self.states.index(newState)
+	# 					self.states[idx].addParentState(j,parentState)
+	# 		startIdx = endIdx
+	# 		endIdx = len(self.states)
 
 	def printState(self, state):
 		retval = 'state: '+str(state.totalVal())+' '+str(state)
@@ -104,30 +102,3 @@ class StateManager():
 		for state in self.states:
 			self.printState(state)
 		print 'total states: ', len(self.states)
-
-	# old code for dynamically state generation
-	# def getNextState(self):
-	# 	parentState = self.states[self.stateIdx]
-	# 	newState = State.State(list(parentState.stateList))
-	# 	while newState.getVal(self.routeIdx) == self.numJob[self.routeIdx]:
-	# 		self.moveToNextIdx()
-	# 	newState.addVal(self.routeIdx, 1)
-	# 	newState.addParentState(parentState)
-	# 	self.moveToNextIdx()
-	# 	for state in self.states:
-	# 		if newState == state:
-	# 			state.addParentState(parentState)
-	# 			return self.getNextState()
-	# 	else:
-	# 		self.states.append(newState)
-	# 		if newState.totalVal() == sum(self.numJob):
-	# 			return False
-	# 		return True
-
-	# def moveToNextIdx(self):
-	# 	if self.routeIdx == (self.nRoutes - 1):
-	# 		self.routeIdx = 0
-	# 		self.stateIdx += 1
-	# 		# print '\n'
-	# 	else:
-	# 		self.routeIdx += 1
