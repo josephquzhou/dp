@@ -45,11 +45,13 @@ class State(object):
 
 	# key function in dp
 	# update vals of 'this' state according to parent states
-	def updateVals(self,numJob,jobStart,jobEnd):
+	# algorithm complexity = searchSpace * nConn^2 
+	# the alg complexity is the same as in xiao-feng's paper
+	def updateVals(self):
 		for connIdx, pState in self.parentStates.iteritems():
-			jIdx = self.getJobIdx(connIdx,numJob)
-			jStart = jobStart[jIdx]
-			jEnd = jobEnd[jIdx]
+			# jIdx = self.getJobIdx(connIdx,numJob)
+			# jStart = jobStart[jIdx]
+			# jEnd = jobEnd[jIdx]
 
 			# special case for init state (e.g. [0,0,0])
 			if sum(pState.stateList) == 0:
@@ -63,6 +65,7 @@ class State(object):
 				for cIdx in range(len(self.stateList)):
 					# check whether pState is valid
 					if pState.values[cIdx] != -1:
+						# case 1: use the same conn - no phase-switch
 						if connIdx == cIdx:
 							if (pState.schedules[cIdx][-1] == cIdx and 
 								len(pState.schedules[cIdx]) == 1):
@@ -77,13 +80,12 @@ class State(object):
 							if newVal < minVal:
 								minVal = newVal
 								minIdx = cIdx
+						# case 2: use a different conn - with phase-switch
 						else:
 							newVal = pState.values[cIdx] + 50
 							if newVal < minVal:
 								minVal = newVal
 								minIdx = cIdx
-					# else:
-					# 	print "Attention: pState({}) has -1 at {}".format(pState, cIdx)
 				if minVal != sys.maxint:
 					self.values[connIdx] = minVal
 					self.schedules[connIdx] = list(pState.schedules[minIdx])

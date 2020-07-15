@@ -24,7 +24,7 @@ class DyProg():
 
 		self.initConns()
 		self.stateManager = StateManager.StateManager(self.conns)
-		self.stateManager.genAllStates()
+		# self.stateManager.genAllStates()
 
 		self.solution = []
 
@@ -45,12 +45,14 @@ class DyProg():
 					self.connMin[idx],self.connMax[idx])
 
 	def run(self):
-		count = 0
-		for state in self.stateManager.states:
-			count += 1
-			state.updateVals(self.NumJob,self.JobStart,self.JobEnd)
-			self.stateManager.printState(state)
-		print 'Total states explored: {}'.format(count)
+		while self.stateManager.hasNewStates():
+			self.stateManager.exploreNewStates()
+		# count = 0
+		# for state in self.stateManager.states:
+		# 	count += 1
+		# 	state.updateVals(self.NumJob,self.JobStart,self.JobEnd)
+		# 	self.stateManager.printState(state)
+		# print 'Total states explored: {}'.format(count)
 
 
 	def dpPrint(self):
