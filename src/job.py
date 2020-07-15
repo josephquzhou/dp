@@ -9,5 +9,5 @@ class Job():
 
 	def toString(self):
 		return 'job - connId:{} id:{} start:{} end:{} dur:{}'. \
-			format(self.conn.id, self.id, self.start, \
+			format(self.conn.idx, self.id, self.start, \
 			self.end, self.end-self.start)

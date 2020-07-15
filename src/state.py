@@ -49,10 +49,6 @@ class State(object):
 	# the alg complexity is the same as in xiao-feng's paper
 	def updateVals(self):
 		for connIdx, pState in self.parentStates.iteritems():
-			# jIdx = self.getJobIdx(connIdx,numJob)
-			# jStart = jobStart[jIdx]
-			# jEnd = jobEnd[jIdx]
-
 			# special case for init state (e.g. [0,0,0])
 			if sum(pState.stateList) == 0:
 				self.values[connIdx] = 10

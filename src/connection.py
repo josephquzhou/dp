@@ -1,7 +1,7 @@
 
 class Connection():
-	def __init__(self, id, min, max):
-		self.id = id
+	def __init__(self, idx, min, max):
+		self.idx = idx
 		self.jobs = []
 		self.min = min
 		self.max = max
@@ -10,13 +10,13 @@ class Connection():
 
 	def toString(self):
 		if self.next:
-			nxt = self.next.id
+			nxt = self.next.idx
 		else:
 			nxt = None
 		if self.prev:
-			prev = self.prev.id
+			prev = self.prev.idx
 		else:
 			prev = None
-		return 'conn - connId:{} min:{} max:{} jobs:{} prev:{} next:{}'. \
-			format(self.id, self.min, self.max, len(self.jobs), \
+		return 'conn - connIdx:{} min:{} max:{} jobs:{} prev:{} next:{}'. \
+			format(self.idx, self.min, self.max, len(self.jobs), \
 			prev, nxt)
