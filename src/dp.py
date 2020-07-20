@@ -17,7 +17,7 @@ class DyProg():
 		# self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
 
 		# connections
-		self.connMin = [0,0,0,50,0,0,50,0,0,0,50,0,0] 
+		self.connMin = [0,0,0,40,0,0,40,0,0,0,40,0,0] 
 		self.connMax = [0,0,0,310,0,0,120,0,0,0,280,0,0] 
 		self.connSequence = [3,6,10]	#seq changing seq
 		self.curConn = 3				#current conn
@@ -28,7 +28,7 @@ class DyProg():
 		self.conns = dict()		# {connIdx: connObj}
 
 		self.init()
-		self.stateManager = StateManager.StateManager(self.conns)
+		self.stateManager = StateManager.StateManager(self.curConn,self.conns)
 
 		self.solution = []
 
@@ -70,8 +70,12 @@ class DyProg():
 			print self.conns[k].toString()
 
 	def run(self):
+		total = 0
 		while self.stateManager.hasNewStates():
-			self.stateManager.exploreNewStates()
+			subtotal = self.stateManager.exploreNewStates()
+			# subtotal = self.stateManager.exploreNewStatesOld()
+			total += subtotal
+		print 'total explored space: {}'.format(total)
 
 	def dpPrint(self):
 		connDict = {}
