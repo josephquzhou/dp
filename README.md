@@ -1,2 +1,2 @@
 # dp
-playground for real-time traffic signal optimization
+playground for real-time adpative traffic signal optimization
