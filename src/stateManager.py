@@ -3,9 +3,10 @@ import state as State
 # import copy
 
 class StateManager():
-	def __init__(self,curConn,conns):
+	def __init__(self,elapse,curConn,curStage, conns):
 		self.newStates = []
 		self.states = []
+		self.elapse = elapse
 		self.curConnIdx = 0
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
 		# connOjbs: parameter passed to state.updateVals to calc phase-switch time
@@ -22,12 +23,13 @@ class StateManager():
 		self.pruneOn = True
 		# self.pruneOn = False
 		print 'numJob: ', self.numJob
-		self.initStates()
+		self.initStates(curStage)
 
-	def initStates(self):
+	def initStates(self, curStage):
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
 		initState = State.State([0]*self.nRoutes)
+		initState.stateStages = [curStage]*self.nRoutes
 		self.newStates.append(initState)
 		self.states.append(initState)
 		self.jobIdx = 0
@@ -83,17 +85,17 @@ class StateManager():
 			for state in self.newStates:
 				if len(state.parentStates) > 0:
 					for connIdx, pState in state.parentStates.iteritems():
-						pruneSibs = state.updateVal(self.curConnIdx, self.connOjbs, connIdx, pState)
+						pruneSibs = state.updateVal(self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
 						if pruneSibs:
 							# print 'prunSibs: ', pruneSibs
-							pState.removeSiblings(connIdx)
+							pState.removeChildren(connIdx)
 						# raw_input("Press Enter to continue...")
 					total += 1
 					self.printState(state)
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.parentStates) == 0:
-					# print '  prune ... {}'.format(state.stateList)
+					print '  prune ... {}'.format(state.stateList)
 					# self.printState(state)
 					self.states.remove(state)
 		return total			
@@ -102,7 +104,7 @@ class StateManager():
 	def exploreNewStatesOld(self):
 		total = 0
 		for state in self.newStates:
-			state.updateVals(self.curConnIdx, self.connOjbs)
+			state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
 			total += 1
 			self.printState(state)
 		self.newStates = []
@@ -153,6 +155,7 @@ class StateManager():
 				retval += ' {'+ str(connIdx) + ': ' + str(state.parentStates[connIdx])+'}'
 		retval += ' sched:'+str(state.schedules)
 		retval += ' vals:'+str(state.values)
+		retval += ' ends:'+str(state.ends)
 		print retval
 
 	def printStates(self):

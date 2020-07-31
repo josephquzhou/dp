@@ -1,6 +1,7 @@
 import json
 import job as Job
 import state as State
+import stage as Stage
 import connection as Connection
 import stateManager as StateManager
 import random
@@ -10,9 +11,12 @@ random.seed(30)
 class DyProg():
 	def __init__(self):
 		# jobs
-		self.NumJob = [0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 2, 0, 0]
-		self.jobDurMax = 3
-		self.jobGapMax = 3
+		# self.NumJob = [0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 2, 0, 0]
+		# self.JobStart = [0, 1, 0, 0, 1]
+		# self.JobEnd = [1, 2, 1, 1, 2]
+		self.NumJob = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
+		self.JobStart = [0, 168, 15, 55, 0, 111, 161]
+		self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
 		# self.JobStart = [0, 168, 15, 55, 0, 111, 161]
 		# self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
 
@@ -21,14 +25,19 @@ class DyProg():
 		self.connMax = [0,0,0,310,0,0,120,0,0,0,280,0,0] 
 		self.connSequence = [3,6,10]	#seq changing seq
 		self.curConn = 3				#current conn
+		self.curStage = 5
+		# self.elapse = 0
+		self.elapse = 50
 
 		# jobIdx: 0, 1, 2, ...
 		self.jobs = dict() 		# {jobIdx: jobObj}
 		# connIdx: 0, 1, 2, ... (change sequence of conns)
 		self.conns = dict()		# {connIdx: connObj}
 
+		self.stageManager = Stage.StageManager()
 		self.init()
-		self.stateManager = StateManager.StateManager(self.curConn,self.conns)
+		self.stateManager = StateManager.StateManager(self.elapse,self.curConn,
+			self.stageManager.stages[self.curStage], self.conns)
 
 		self.solution = []
 
@@ -39,15 +48,14 @@ class DyProg():
 			nJobs = self.NumJob[idx]
 			if nJobs > 0:
 				jobs = []
-				connection = Connection.Connection(idx,
-					self.connMin[idx],self.connMax[idx])
+				connection = self.stageManager.conns[idx] 
 				jStart = 0
 				prevEnd = 0
 				for i in range(nJobs):
-					jobStart = prevEnd + random.randint(jStart,jStart+self.jobGapMax)
-					jobEnd = jobStart + random.randint(1,self.jobDurMax)
+					jobStart = prevEnd
+					jobEnd = jobStart + 1
 					job = Job.Job(jobIdx,
-						jobStart, jobEnd,connection)
+						self.JobStart[jobIdx], self.JobEnd[jobIdx],connection)
 					print job.toString()
 					self.jobs[jobIdx] = job
 					jobs.append(job)
@@ -77,6 +85,40 @@ class DyProg():
 			total += subtotal
 		print 'total explored space: {}'.format(total)
 
+	def getSolution(self):
+		finalState = self.stateManager.states[-1]
+		val, idx = min((val, idx) for (idx, val) in enumerate(finalState.values))
+		print '\nbest_schedule:{} best_val:{}'.format(finalState.schedules[idx], val)
+
+		sched = list(reversed(finalState.schedules[idx]))
+		state = finalState
+		cIdx = idx
+		for cIdx in sched:
+			pState = state.parentStates[cIdx]
+			# set scheduled value to jobs
+			job = state.jobs[cIdx]
+			jobEnd = state.ends[cIdx]
+			jobDur = job.end - job.start
+			jobStart = jobEnd - jobDur
+			job.setSchedule(jobStart, jobEnd, state.stateStages[cIdx].id)
+			print '{} - (conn={},stage={}): {}\tst={}\tend={}\tdur={}\tval={}'.format(
+				sum(state.stateList), cIdx,
+				state.stateStages[cIdx].id,
+				state.stateList, jobStart, jobEnd, jobDur, state.values[cIdx])
+			state = pState
+
+		total_delay = 0
+		for conn in sorted(self.conns):
+			jobStr = 'conn:{}'.format(conn)
+			for job in self.conns[conn].jobs:
+				total_delay += job.schedEnd - job.end
+				jobStr += '({} {} {} {} {}) '.format(job.schedStart,
+					job.schedEnd, job.schedEnd-job.schedStart, job.schedEnd,
+					job.schedStage)
+			print jobStr
+		print 'total_delay: {}'.format(total_delay)
+
+	 	
 	def dpPrint(self):
 		connDict = {}
 		jobDict = {}
