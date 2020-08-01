@@ -52,7 +52,7 @@ class StateManager():
 		for sIdx in range(startIdx,endIdx):
 			parentState = self.states[sIdx]
 			for j in range(self.nRoutes):
-				# make a copy of parentState
+				# create a newstate from parentstate
 				newState = State.State(list(parentState.stateList))
 				if newState.getVal(j) == self.numJob[j]:
 					continue
@@ -77,7 +77,8 @@ class StateManager():
 
 
 	def exploreNewStates(self):
-		total = 0
+		total_states = 0
+		total_links = 0
 		s = self.newStates[0]
 		if sum(s.stateList) == 0:
 			self.newStates = []
@@ -85,12 +86,13 @@ class StateManager():
 			for state in self.newStates:
 				if len(state.parentStates) > 0:
 					for connIdx, pState in state.parentStates.iteritems():
-						pruneSibs = state.updateVal(self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
+						pruneSibs, numLinks = state.updateVal(self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
 						if pruneSibs:
 							# print 'prunSibs: ', pruneSibs
 							pState.removeChildren(connIdx)
 						# raw_input("Press Enter to continue...")
-					total += 1
+						total_links += numLinks
+					total_states += 1
 					self.printState(state)
 			while self.newStates:
 				state = self.newStates.pop()
@@ -98,17 +100,19 @@ class StateManager():
 					print '  prune ... {}'.format(state.stateList)
 					# self.printState(state)
 					self.states.remove(state)
-		return total			
+		return total_states, total_links	
 
 
 	def exploreNewStatesOld(self):
-		total = 0
+		total_states = 0
+		total_links = 0
 		for state in self.newStates:
-			state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
-			total += 1
+			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
+			total_states += 1
+			total_links += nLinks
 			self.printState(state)
 		self.newStates = []
-		return total
+		return total_states, total_links
 
 	# def chooseState(self):
 	# 	for state in self.newStates:

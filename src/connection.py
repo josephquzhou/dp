@@ -2,11 +2,11 @@
 import sys
 
 class Connection():
-	def __init__(self, idx, min, max):
+	def __init__(self, idx):
 		self.idx = idx
 		self.jobs = []
-		self.min = min	#useless
-		self.max = max	#useless
+		# self.min = min	#useless
+		# self.max = max	#useless
 		self.next = None
 		self.prev = None
 		self.stages = {}
@@ -73,6 +73,6 @@ class Connection():
 			prev = self.prev.idx
 		else:
 			prev = None
-		return 'conn - connIdx:{} min:{} max:{} jobs:{} prev:{} next:{}'. \
-			format(self.idx, self.min, self.max, len(self.jobs), \
+		return 'conn - connIdx:{} jobs:{} prev:{} next:{}'. \
+			format(self.idx, len(self.jobs), \
 			prev, nxt)

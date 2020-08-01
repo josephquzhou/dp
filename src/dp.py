@@ -22,7 +22,8 @@ class DyProg():
 		self.connMax = [0,0,0,310,0,0,120,0,0,0,280,0,0] 
 		self.connSequence = [3,6,10]	#seq changing seq
 		self.curConn = 3				#current conn
-		self.curStage = 5
+		# self.curStage = 5
+		self.curStage = 0
 		# self.elapse = 0
 		self.elapse = 50
 
@@ -75,12 +76,14 @@ class DyProg():
 			print self.conns[k].toString()
 
 	def run(self):
-		total = 0
+		total_states = 0
+		total_links = 0
 		while self.stateManager.hasNewStates():
-			subtotal = self.stateManager.exploreNewStates()
-			# subtotal = self.stateManager.exploreNewStatesOld()
-			total += subtotal
-		print 'total explored space: {}'.format(total)
+			subtotal, nLinks = self.stateManager.exploreNewStates()
+			# subtotal, nLinks = self.stateManager.exploreNewStatesOld()
+			total_states += subtotal
+			total_links += nLinks
+		print 'total explored states: {}     links: {}'.format(total_states, total_links)
 
 	def getSolution(self):
 		finalState = self.stateManager.states[-1]
@@ -98,16 +101,16 @@ class DyProg():
 			jobDur = job.end - job.start
 			jobStart = jobEnd - jobDur
 			job.setSchedule(jobStart, jobEnd, state.stateStages[cIdx].id)
-			print '{} - (conn={},stage={}): {}\tst={}\tend={}\tdur={}\tval={}'.format(
+			print '{} - (conn={},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
 				sum(state.stateList), cIdx,
 				state.stateStages[cIdx].id,
-				state.stateList, jobStart, jobEnd, jobDur, state.values[cIdx])
+				state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.values[cIdx])
 			state = pState
 
 		total_delay = 0
 		for conn in sorted(self.conns):
 			jobStr = 'conn:{}'.format(conn)
-			for job in self.conns[conn].jobs:
+			for job in self.conns[conn].jobs: 
 				total_delay += job.schedEnd - job.end
 				jobStr += '({} {} {} {} {}) '.format(job.schedStart,
 					job.schedEnd, job.schedEnd-job.schedStart, job.schedEnd,

@@ -33,8 +33,8 @@ class StageManager():
 
 		# connsList = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
 		connsList = [[9,12],[10,11,12],[7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
-		mins = [23, 0, 0, 100, 0, 50]
 		# mins = [23, 0, 0, 100, 0, 120]
+		mins = [23, 0, 0, 100, 0, 50]
 		maxs = [43,10,10,600,10,300]
 		# mins = [2, 2, 2, 2, 2, 2]
 		# maxs = [4, 4, 4, 4, 4, 4]
@@ -54,15 +54,20 @@ class StageManager():
 	def createConnections(self, nConn):
 		conns = {}
 		for i in range(nConn):
-			conn = Connection.Connection(i, 1, 2)
+			conn = Connection.Connection(i)
 			conns[i] = conn
 		return conns
 
 	def createStages(self, conns, connList, mins, maxs, sfrs, startups, setups, skips, stageOrder):
 		stages = {}
 		for i in range(len(connList)):
-			stages[i] = self.createStage(conns, i, connList[i], mins[i],
+		# for i in stageOrder:
+			stage = self.createStage(conns, stageOrder[i], connList[i], mins[i],
 				maxs[i], sfrs[i], startups[i], setups[i], skips[i])
+			stages[stageOrder[i]] = stage
+			print 'stage - id:{}\tmin:{}\tmax:{}\tstartup:{}\tclearance:{}\tskip:{}\tconns:{}'.format(
+				stage.id, stage.min, stage.max, stage.startup, stage.clearance,
+				stage.skippable, [conn.idx for conn in stage.conns])
 
 		for idx in range(len(stageOrder)):
 			nextIdx = idx + 1
@@ -70,7 +75,7 @@ class StageManager():
 				nextIdx = 0
 			s = stageOrder[idx]
 			s1 = stageOrder[nextIdx]
-			print 's:{} ->s1:{}'.format(s,s1)
+			print 'stage: {}->{}'.format(s,s1)
 			stages[s].setNextStage(stages[s1])
 		return stages
 

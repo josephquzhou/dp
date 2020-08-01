@@ -68,7 +68,7 @@ class State(object):
 				removeList.append(idx)
 		for idx in removeList:
 			state = self.childStates[idx]
-			print '   prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
+			print '      prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
 			del self.childStates[idx]
 			del state.parentStates[idx]
 
@@ -88,12 +88,14 @@ class State(object):
 
 	def updateVal(self, elapse, curConnIdx, connObjList, connIdx, pState):
 		pruneSiblings = False
+		nLinks = 0
 		# special case for init state (e.g. [0,0,0])
 		if sum(pState.stateList) == 0:
 			curConnection = connObjList[curConnIdx]
 			connection = connObjList[connIdx]
 			permitT, stage = curConnection.getPermitTime(elapse, pState,
 				0, connIdx, connection, True)
+			print ' jjjjjjjjj  stage:{}'.format(stage.id)
 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 			# 	self.stateList, permitT, pState.stateStages[curConnIdx].id, stage.id)
 			jobIdx = self.stateList[connIdx] - 1
@@ -111,9 +113,9 @@ class State(object):
 			if curConnIdx == connIdx and end < stage.min - elapse:
 				print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
 					pState.stateList,connIdx,self.stateList,end,
-					pState.stateStageStarts[cIdx],stage.min)
+					pState.stateStageStarts[connIdx],stage.min)
 				pruneSiblings = True
-
+			nLinks += 1
 			# normal case
 		else:
 			connection = connObjList[connIdx]
@@ -136,17 +138,16 @@ class State(object):
 						connection)
 
 					delay, end = newJob.calcDelay(permitT)
-
-					#debug
-					# if sum(self.stateList == 3):
-						#
-						#
-
+					# min-green
 					if connIdx == cIdx and end < pState.stateStageStarts[cIdx] + stage.min:
-						print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
-							pState.stateList,connIdx,self.stateList,end,
+						print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
+							pState.stateList,connIdx,self.stateList,stage.id, end,
 							pState.stateStageStarts[cIdx],stage.min)
 						pruneSiblings = True
+					elif connIdx == cIdx and end > pState.stateStageStarts[cIdx] + stage.max:
+						print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+							pState.stateList,connIdx,self.stateList,stage.id,end,
+							pState.stateStageStarts[cIdx],stage.max)
 					if (pState.values[cIdx] + delay) < minVal:
 						minVal = pState.values[cIdx] + delay
 						minIdx = cIdx
@@ -154,6 +155,7 @@ class State(object):
 						minPermitT = permitT
 						minStage = stage
 						minJob = newJob
+					nLinks += 1
 
 			if minVal != sys.maxint:
 				self.stateStages[connIdx] = minStage
@@ -166,13 +168,14 @@ class State(object):
 				self.values[connIdx] = minVal
 				self.schedules[connIdx] = list(pState.schedules[minIdx])
 				self.schedules[connIdx].append(connIdx)
-		return pruneSiblings
+		return pruneSiblings, nLinks
 
 	# key function in dp
 	# update vals of 'this' state according to parent states
 	# algorithm complexity = searchSpace * nConn^2 
 	# the alg complexity is the same as in xiao-feng's paper
 	def updateVals(self, elapse, curConnIdx, connObjList):
+		total_links = 0
 		for connIdx, pState in self.parentStates.iteritems():
 			# print
 			# special case for init state (e.g. [0,0,0])
@@ -194,6 +197,7 @@ class State(object):
 				self.values[connIdx] = delay
 				self.schedules[connIdx] = list(pState.schedules[connIdx])
 				self.schedules[connIdx].append(connIdx)
+				total_links += 1
 			# normal case
 			else:
 				connection = connObjList[connIdx]
@@ -222,6 +226,7 @@ class State(object):
 							minPermitT = permitT
 							minStage = stage
 							minJob = newJob
+						total_links += 1
 				if minVal != sys.maxint:
 					self.stateStages[connIdx] = minStage
 					if not minStage == pState.stateStages[minIdx]:
@@ -233,6 +238,7 @@ class State(object):
 					self.values[connIdx] = minVal
 					self.schedules[connIdx] = list(pState.schedules[minIdx])
 					self.schedules[connIdx].append(connIdx)
+		return total_links
 
 	def genExploreSeq(self,curConnIdx):
 		orig = range(len(self.stateList))
