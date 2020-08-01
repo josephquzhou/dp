@@ -68,7 +68,7 @@ class State(object):
 				removeList.append(idx)
 		for idx in removeList:
 			state = self.childStates[idx]
-			print '   possible prune state: {}:{}'.format(idx,state.stateList)
+			print '   prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
 			del self.childStates[idx]
 			del state.parentStates[idx]
 
@@ -109,19 +109,10 @@ class State(object):
 			self.schedules[connIdx].append(connIdx)
 
 			if curConnIdx == connIdx and end < stage.min - elapse:
-				print '   job.end:{} stage_min:{}, elapse:{}'.format(end,stage,min,elapse)
+				print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
+					pState.stateList,connIdx,self.stateList,end,
+					pState.stateStageStarts[cIdx],stage.min)
 				pruneSiblings = True
-
-
-			# phaseSwitchTime = connObjList[connIdx].phaseSwitchTime(connObjList[curConnIdx].idx)
-			# if phaseSwitchTime == 0: 
-			# 	pruneSiblings = True
-			# # print 'phaseSwitchTime({}->{}): {}'.format(connObjList[curConnIdx].idx, \
-			# # 	connObjList[connIdx].idx,phaseSwitchTime)
-			# self.values[connIdx] = phaseSwitchTime + 40
-			# self.schedules[connIdx] = list(pState.schedules[connIdx])
-			# self.schedules[connIdx].append(connIdx)
-
 
 			# normal case
 		else:
@@ -152,8 +143,9 @@ class State(object):
 						#
 
 					if connIdx == cIdx and end < pState.stateStageStarts[cIdx] + stage.min:
-						print '   job_end:{} stage_start:{} stage_min:{}'.format(
-							end,pState.stateStageStarts[cIdx],stage.min)
+						print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
+							pState.stateList,connIdx,self.stateList,end,
+							pState.stateStageStarts[cIdx],stage.min)
 						pruneSiblings = True
 					if (pState.values[cIdx] + delay) < minVal:
 						minVal = pState.values[cIdx] + delay
@@ -175,46 +167,6 @@ class State(object):
 				self.schedules[connIdx] = list(pState.schedules[minIdx])
 				self.schedules[connIdx].append(connIdx)
 		return pruneSiblings
-
-
-		# 	cIdxSeq = self.genExploreSeq(connIdx)
-		# 	for cIdx in cIdxSeq:
-		# 	# for cIdx in range(len(self.stateList)):
-		# 		# check whether pState is valid
-		# 		if pState.values[cIdx] != -1:
-		# 			# case 1: use the same conn - no phase-switch
-		# 			if connIdx == cIdx:
-		# 				# newVal = pState.values[cIdx] + 20
-
-		# 				# only one connIdx before which is the same, add zero
-		# 				if (pState.schedules[cIdx][-1] == cIdx and 
-		# 					len(pState.schedules[cIdx]) == 1):
-		# 					newVal = pState.values[cIdx] + 0
-		# 					pruneSiblings = True
-		# 				# prev connIdx is the same, but the 2nd prev is different
-		# 				elif (pState.schedules[cIdx][-1] == cIdx and 
-		# 					len(pState.schedules[cIdx]) > 1 and
-		# 					pState.schedules[cIdx][-2] != cIdx):
-		# 					newVal = pState.values[cIdx] + 0
-		# 					pruneSiblings = True
-		# 				else:
-		# 					newVal = pState.values[cIdx] + 20
-		# 				# newVal = pState.values[cIdx] + random.randint(5,10)
-		# 				if newVal < minVal:
-		# 					minVal = newVal
-		# 					minIdx = cIdx
-		# 			# case 2: use a different conn - with phase-switch
-		# 			else:
-		# 				phaseSwitchTime = connObjList[connIdx].phaseSwitchTime(connObjList[cIdx].idx)
-		# 				newVal = pState.values[cIdx] + phaseSwitchTime + 40 # phaseMinDur = 40
-		# 				if newVal < minVal:
-		# 					minVal = newVal
-		# 					minIdx = cIdx
-		# 	if minVal != sys.maxint:
-		# 		self.values[connIdx] = minVal
-		# 		self.schedules[connIdx] = list(pState.schedules[minIdx])
-		# 		self.schedules[connIdx].append(connIdx)
-		# return pruneSiblings
 
 	# key function in dp
 	# update vals of 'this' state according to parent states

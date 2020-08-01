@@ -11,9 +11,6 @@ random.seed(30)
 class DyProg():
 	def __init__(self):
 		# jobs
-		# self.NumJob = [0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 2, 0, 0]
-		# self.JobStart = [0, 1, 0, 0, 1]
-		# self.JobEnd = [1, 2, 1, 1, 2]
 		self.NumJob = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
 		self.JobStart = [0, 168, 15, 55, 0, 111, 161]
 		self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
