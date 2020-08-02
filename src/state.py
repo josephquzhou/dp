@@ -61,11 +61,14 @@ class State(object):
 			self.parentStates[connIdx] = pState
 			pState.childStates[connIdx] = self
 
-	def removeChildren(self, connIdx):
+	def removeLinks(self, connIdx, linkSelf = False):
 		removeList = []
-		for idx, state in self.childStates.iteritems():
-			if not idx == connIdx:
-				removeList.append(idx)
+		if linkSelf:
+			removeList.append(connIdx)
+		else:
+			for idx, state in self.childStates.iteritems():
+				if not idx == connIdx:
+					removeList.append(idx)
 		for idx in removeList:
 			state = self.childStates[idx]
 			print '      prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
@@ -87,7 +90,8 @@ class State(object):
 	# 	return jobIdx
 
 	def updateVal(self, elapse, curConnIdx, connObjList, connIdx, pState):
-		pruneSiblings = False
+		pruneSelf = False
+		pruneSibs = False
 		nLinks = 0
 		# special case for init state (e.g. [0,0,0])
 		if sum(pState.stateList) == 0:
@@ -95,7 +99,6 @@ class State(object):
 			connection = connObjList[connIdx]
 			permitT, stage = curConnection.getPermitTime(elapse, pState,
 				0, connIdx, connection, True)
-			print ' jjjjjjjjj  stage:{}'.format(stage.id)
 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 			# 	self.stateList, permitT, pState.stateStages[curConnIdx].id, stage.id)
 			jobIdx = self.stateList[connIdx] - 1
@@ -114,7 +117,12 @@ class State(object):
 				print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
 					pState.stateList,connIdx,self.stateList,end,
 					pState.stateStageStarts[connIdx],stage.min)
-				pruneSiblings = True
+				pruneSibs = True
+			elif curConnIdx == connIdx and end > pState.stateStageStarts[connIdx] + stage.max:
+				print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+					pState.stateList,connIdx,self.stateList,stage.id,end,
+					pState.stateStageStarts[cIdx],stage.max)
+				pruneSelf = True
 			nLinks += 1
 			# normal case
 		else:
@@ -143,11 +151,13 @@ class State(object):
 						print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
 							pState.stateList,connIdx,self.stateList,stage.id, end,
 							pState.stateStageStarts[cIdx],stage.min)
-						pruneSiblings = True
+						pruneSibs = True
 					elif connIdx == cIdx and end > pState.stateStageStarts[cIdx] + stage.max:
 						print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 							pState.stateList,connIdx,self.stateList,stage.id,end,
 							pState.stateStageStarts[cIdx],stage.max)
+						nLinks += 1
+						continue
 					if (pState.values[cIdx] + delay) < minVal:
 						minVal = pState.values[cIdx] + delay
 						minIdx = cIdx
@@ -168,7 +178,9 @@ class State(object):
 				self.values[connIdx] = minVal
 				self.schedules[connIdx] = list(pState.schedules[minIdx])
 				self.schedules[connIdx].append(connIdx)
-		return pruneSiblings, nLinks
+			else:
+				pruneSelf = True
+		return pruneSelf, pruneSibs, nLinks
 
 	# key function in dp
 	# update vals of 'this' state according to parent states

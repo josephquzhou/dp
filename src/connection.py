@@ -7,8 +7,8 @@ class Connection():
 		self.jobs = []
 		# self.min = min	#useless
 		# self.max = max	#useless
-		self.next = None
-		self.prev = None
+		# self.next = None
+		# self.prev = None
 		self.stages = {}
 
 	def addStage(self, stage):
@@ -17,19 +17,19 @@ class Connection():
 	def getStage(self, id):
 		return self.stages[id]
 
-	def phaseSwitchTime(self, prevConnIdx):
-		# print 'connection - idx:{} to nexIdx:{}'.format(self.idx, nextConnIdx)
-		t = 0
-		if not self.idx == prevConnIdx:
-			t += 50
-		else:
-			return t
-		prev = self.prev
-		# find prevConn andadd50 along the way 
-		while not prev.idx == prevConnIdx:
-			t += 50
-			prev = prev.prev
-		return t
+	# def phaseSwitchTime(self, prevConnIdx):
+	# 	# print 'connection - idx:{} to nexIdx:{}'.format(self.idx, nextConnIdx)
+	# 	t = 0
+	# 	if not self.idx == prevConnIdx:
+	# 		t += 50
+	# 	else:
+	# 		return t
+	# 	prev = self.prev
+	# 	# find prevConn andadd50 along the way 
+	# 	while not prev.idx == prevConnIdx:
+	# 		t += 50
+	# 		prev = prev.prev
+	# 	return t
 
 	def getPermitTime(self, elapse, pState, pConnIdx, cConnIdx, cConn, firstPhase=False):
 		pConnEnd = pState.ends[pConnIdx]
@@ -65,14 +65,5 @@ class Connection():
 	# 	return hash(self.idx)
 
 	def toString(self):
-		if self.next:
-			nxt = self.next.idx
-		else:
-			nxt = None
-		if self.prev:
-			prev = self.prev.idx
-		else:
-			prev = None
-		return 'conn - connIdx:{} jobs:{} prev:{} next:{}'. \
-			format(self.idx, len(self.jobs), \
-			prev, nxt)
+		return 'conn - connIdx:{} jobs:{}'. \
+			format(self.idx, len(self.jobs))

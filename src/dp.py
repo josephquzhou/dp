@@ -9,30 +9,36 @@ import random
 random.seed(30)
 
 class DyProg():
-	def __init__(self):
+	def __init__(self, data):
 		# jobs
-		self.NumJob = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
-		self.JobStart = [0, 168, 15, 55, 0, 111, 161]
-		self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
+		self.NumJob = data['job']['NumJob']
+		self.JobStart = data['job']['JobStart']
+		self.JobEnd = data['job']['JobEnd']
+		self.curConn = data['job']['curConn']
+		self.curStage = data['job']['curStage']
+		self.elapse = data['job']['elapse']
+		# self.NumJob = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
+		# self.JobStart = [0, 168, 15, 55, 0, 111, 161]
+		# self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
 		# self.JobStart = [0, 168, 15, 55, 0, 111, 161]
 		# self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
 
 		# connections
-		self.connMin = [0,0,0,40,0,0,40,0,0,0,40,0,0] 
-		self.connMax = [0,0,0,310,0,0,120,0,0,0,280,0,0] 
-		self.connSequence = [3,6,10]	#seq changing seq
-		self.curConn = 3				#current conn
+		# self.connMin = [0,0,0,40,0,0,40,0,0,0,40,0,0] 
+		# self.connMax = [0,0,0,310,0,0,120,0,0,0,280,0,0] 
+		# self.connSequence = [3,6,10]	#seq changing seq
+		# self.curConn = 3				#current conn
 		# self.curStage = 5
-		self.curStage = 0
+		# self.curStage = 0
 		# self.elapse = 0
-		self.elapse = 50
+		# self.elapse = 50
 
 		# jobIdx: 0, 1, 2, ...
 		self.jobs = dict() 		# {jobIdx: jobObj}
 		# connIdx: 0, 1, 2, ... (change sequence of conns)
 		self.conns = dict()		# {connIdx: connObj}
 
-		self.stageManager = Stage.StageManager()
+		self.stageManager = Stage.StageManager(data)
 		self.init()
 		self.stateManager = StateManager.StateManager(self.elapse,self.curConn,
 			self.stageManager.stages[self.curStage], self.conns)
@@ -63,14 +69,14 @@ class DyProg():
 				# create all valid connections with jobs
 				connection.jobs = jobs
 				self.conns[idx] = connection
-		for k in self.conns.keys():
-			connIdx = self.connSequence.index(k)
-			if connIdx == len(self.connSequence)-1:
-				k2 = self.connSequence[0]
-			else:
-				k2 = self.connSequence[connIdx + 1]
-			self.conns[k].next = self.conns[k2]
-			self.conns[k2].prev = self.conns[k]
+		# for k in self.conns.keys():
+		# 	connIdx = self.connSequence.index(k)
+		# 	if connIdx == len(self.connSequence)-1:
+		# 		k2 = self.connSequence[0]
+		# 	else:
+		# 		k2 = self.connSequence[connIdx + 1]
+		# 	self.conns[k].next = self.conns[k2]
+		# 	self.conns[k2].prev = self.conns[k]
 		# debug print
 		for k in self.conns.keys():
 			print self.conns[k].toString()

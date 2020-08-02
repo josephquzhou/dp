@@ -85,14 +85,21 @@ class StateManager():
 		else:
 			for state in self.newStates:
 				if len(state.parentStates) > 0:
+					selfRemoveList = []
 					for connIdx, pState in state.parentStates.iteritems():
-						pruneSibs, numLinks = state.updateVal(self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
-						if pruneSibs:
-							# print 'prunSibs: ', pruneSibs
-							pState.removeChildren(connIdx)
+						pruneSelf, pruneSibs, numLinks = state.updateVal(
+							self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
+						if pruneSelf:
+							selfRemoveList.append([pState, connIdx])
+							# pState.removeLinks(connIdx, True)
+						elif pruneSibs:
+							pState.removeLinks(connIdx, False)
 						# raw_input("Press Enter to continue...")
 						total_links += numLinks
+						print ' jjjjj: {}'.format(pState.stateList)
 					total_states += 1
+					for pState, connIdx in selfRemoveList:
+						pState.removeLinks(connIdx, True)
 					self.printState(state)
 			while self.newStates:
 				state = self.newStates.pop()
