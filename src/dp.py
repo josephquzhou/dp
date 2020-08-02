@@ -46,7 +46,8 @@ class DyProg():
 		self.solution = []
 
 	def init(self):
-		# init jobs and conns
+		# init jobs and self.conns
+		# note: only connections with jobs are added to self.conns
 		jobIdx = 0
 		for idx in range(len(self.NumJob)):
 			nJobs = self.NumJob[idx]
@@ -67,16 +68,8 @@ class DyProg():
 					prevEnd = jobEnd
 					jobIdx += 1
 				# create all valid connections with jobs
-				connection.jobs = jobs
+				connection.addJobs(jobs)
 				self.conns[idx] = connection
-		# for k in self.conns.keys():
-		# 	connIdx = self.connSequence.index(k)
-		# 	if connIdx == len(self.connSequence)-1:
-		# 		k2 = self.connSequence[0]
-		# 	else:
-		# 		k2 = self.connSequence[connIdx + 1]
-		# 	self.conns[k].next = self.conns[k2]
-		# 	self.conns[k2].prev = self.conns[k]
 		# debug print
 		for k in self.conns.keys():
 			print self.conns[k].toString()

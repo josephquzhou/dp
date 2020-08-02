@@ -14,8 +14,8 @@ class State(object):
 		self.stateStageStarts = [0]*nConn		# for parallel routes
 		self.jobs = [None]*nConn				# newly added
 		self.ends = [0]*nConn					# newly added
-		self.values = [-1]*len(stateList)	# values for partial schedules
-		self.schedules = [[]]*len(stateList)	# partial schedules in []
+		self.values = [-1]*nConn	# values for partial schedules
+		self.schedules = [[]]*nConn	# partial schedules in []
 
 	def __eq__(self, other): 
 		if not isinstance(other, State):

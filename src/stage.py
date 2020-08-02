@@ -73,7 +73,7 @@ class StageManager():
 			stage = self.createStage(conns, stageOrder[i], connList[i], mins[i],
 				maxs[i], sfrs[i], startups[i], setups[i], skips[i])
 			stages[stageOrder[i]] = stage
-			print 'stage - id:{}\tmin:{}\tmax:{}\tstartup:{}\tclearance:{}\tskip:{}\tconns:{}'.format(
+			print 'stage - id:{}\tmin:{}\tmax:{}\tstartup:{}\tclearance:{}\tskip:{}\tconnIdxs:{}'.format(
 				stage.id, stage.min, stage.max, stage.startup, stage.clearance,
 				stage.skippable, [conn.idx for conn in stage.conns])
 
@@ -83,7 +83,7 @@ class StageManager():
 				nextIdx = 0
 			s = stageOrder[idx]
 			s1 = stageOrder[nextIdx]
-			print 'stage: {}->{}'.format(s,s1)
+			print 'stageSeq: {}->{}'.format(s,s1)
 			stages[s].setNextStage(stages[s1])
 		return stages
 

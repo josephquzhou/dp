@@ -5,11 +5,10 @@ class Connection():
 	def __init__(self, idx):
 		self.idx = idx
 		self.jobs = []
-		# self.min = min	#useless
-		# self.max = max	#useless
-		# self.next = None
-		# self.prev = None
 		self.stages = {}
+
+	def addJobs(self, jobs):
+		self.jobs = jobs
 
 	def addStage(self, stage):
 		self.stages[stage.id] = stage
@@ -65,5 +64,7 @@ class Connection():
 	# 	return hash(self.idx)
 
 	def toString(self):
-		return 'conn - connIdx:{} jobs:{}'. \
-			format(self.idx, len(self.jobs))
+		return 'conn - idx:{} #jobs:{} jobIdxs:{} stageIds:{}'. \
+			format(self.idx, len(self.jobs), 
+				[job.id for job in self.jobs],
+				[self.stages[k].id for k in self.stages])

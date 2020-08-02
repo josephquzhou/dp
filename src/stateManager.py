@@ -96,7 +96,7 @@ class StateManager():
 							pState.removeLinks(connIdx, False)
 						# raw_input("Press Enter to continue...")
 						total_links += numLinks
-						print ' jjjjj: {}'.format(pState.stateList)
+						# print ' jjjjj: {}'.format(pState.stateList)
 					total_states += 1
 					for pState, connIdx in selfRemoveList:
 						pState.removeLinks(connIdx, True)
@@ -104,7 +104,7 @@ class StateManager():
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.parentStates) == 0:
-					print '  prune ... {}'.format(state.stateList)
+					print '   prune ... {}'.format(state.stateList)
 					# self.printState(state)
 					self.states.remove(state)
 		return total_states, total_links	
