@@ -74,12 +74,14 @@ class DyProg():
 		for k in self.conns.keys():
 			print self.conns[k].toString()
 
-	def run(self):
+	def run(self, old=False):
 		total_states = 0
 		total_links = 0
 		while self.stateManager.hasNewStates():
-			subtotal, nLinks = self.stateManager.exploreNewStates()
-			# subtotal, nLinks = self.stateManager.exploreNewStatesOld()
+			if old:
+				subtotal, nLinks = self.stateManager.exploreNewStatesOld()
+			else:
+				subtotal, nLinks = self.stateManager.exploreNewStates()
 			total_states += subtotal
 			total_links += nLinks
 		print 'total explored states: {}     links: {}'.format(total_states, total_links)

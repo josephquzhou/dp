@@ -9,7 +9,6 @@ def gendata(filename):
 	data['job'] = genjob1()
 	data['phase'] = genphase1()
 
-	# networkFile = os.path.join(deployDir, 'deployment.json')
 	with open(filename,"w") as outfile:
 		json.dump(data, outfile, sort_keys=True, indent=4)
 
