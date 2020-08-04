@@ -121,49 +121,14 @@ class StateManager():
 		total_states = 0
 		total_links = 0
 		for state in self.newStates:
+			if sum(state.stateList) == 0:
+				continue
 			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
 			total_states += 1
 			total_links += nLinks
 			self.printState(state)
 		self.newStates = []
 		return total_states, total_links
-
-	# def chooseState(self):
-	# 	for state in self.newStates:
-	# 		for connIdx, pState in state.parentStates.iteritems():
-	# 			# print 'pState.schedules[connIdx] {} {} '.format(connIdx,pState.schedules)
-	# 			if pState.schedules[connIdx] and connIdx == pState.schedules[connIdx][-1]:
-	# 				self.newStates.remove(state)
-	# 				self.exploreNewState(state)
-	# 				return
-	# 	state = self.newStates.pop()
-	# 	self.exploreNewState(state)
-
-
-	# generate all states and put them in a sequence (self.states)
-	# for future exploration
-	# note: each state's parents are also generated here
-	# alg complexity = searchSpace
-	# def genAllStates(self):
-	# 	self.initStates()
-	# 	startIdx = 0
-	# 	endIdx = 1
-	# 	for i in range(self.nJobs):
-	# 		for sIdx in range(startIdx,endIdx):
-	# 			parentState = self.states[sIdx]
-	# 			for j in range(self.nRoutes):
-	# 				newState = State.State(list(parentState.stateList))
-	# 				if newState.getVal(j) == self.numJob[j]:
-	# 					continue
-	# 				newState.addVal(j, 1)
-	# 				if not newState in self.states:
-	# 					newState.addParentState(j,parentState)
-	# 					self.states.append(newState)
-	# 				else:
-	# 					idx = self.states.index(newState)
-	# 					self.states[idx].addParentState(j,parentState)
-	# 		startIdx = endIdx
-	# 		endIdx = len(self.states)
 
 	def printState(self, state):
 		retval = 'state: '+str(state.totalVal())+' '+str(state)
