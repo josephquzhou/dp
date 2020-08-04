@@ -4,6 +4,10 @@ import random
 
 random.seed(30)
 
+class ParentVal():
+	def __init__(self):
+		self.connIdx
+
 class State(object):
 	def __init__(self,stateList):
 		self.stateList = stateList
@@ -16,6 +20,8 @@ class State(object):
 		self.ends = [0]*nConn					# newly added
 		self.values = [-1]*nConn	# values for partial schedules
 		self.schedules = [[]]*nConn	# partial schedules in []
+
+		self.pVals = {} 		# {connIdx: ParentVal object}
 
 	def __eq__(self, other): 
 		if not isinstance(other, State):
@@ -71,23 +77,11 @@ class State(object):
 					removeList.append(idx)
 		for idx in removeList:
 			state = self.childStates[idx]
+			# important:  void child state's value, so it won't be used grandchild states.
+			state.values[idx] = -1
 			print '      prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
 			del self.childStates[idx]
 			del state.parentStates[idx]
-
-	# def getSiblings(self,state):
-	# 	states = []
-	# 	for s in self.childStates:
-	# 		if not s == state:
-	# 			states.append(s)
-	# 	return states
-
-	# def getJobIdx(self,connIdx,numJob):
-	# 	jobIdx = 0
-	# 	for i in range(connIdx):
-	# 		jobIdx += numJob[i]
-	# 	jobIdx += self.stateList[connIdx]
-	# 	return jobIdx
 
 	def updateVal(self, elapse, curConnIdx, connObjList, connIdx, pState):
 		pruneSelf = False
@@ -105,13 +99,14 @@ class State(object):
 			newJob = connection.jobs[jobIdx]
 			delay, end = newJob.calcDelay(permitT)
 			self.stateStages[connIdx] = stage
-			if not stage == pState.stateStages[0]:
+			if stage != pState.stateStages[0]:
 				self.stateStageStarts[connIdx] = permitT
 			self.jobs[connIdx] = newJob
 			self.ends[connIdx] = end
 			self.values[connIdx] = delay
 			self.schedules[connIdx] = list(pState.schedules[connIdx])
 			self.schedules[connIdx].append(connIdx)
+			# self.schedules[connIdx] = connIdx
 
 			if curConnIdx == connIdx and end < stage.min - elapse:
 				print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
@@ -166,10 +161,12 @@ class State(object):
 						minStage = stage
 						minJob = newJob
 					nLinks += 1
+					if pruneSibs:
+						break
 
 			if minVal != sys.maxint:
 				self.stateStages[connIdx] = minStage
-				if not minStage == pState.stateStages[minIdx]:
+				if minStage != pState.stateStages[minIdx]:
 					self.stateStageStarts[connIdx] = minPermitT
 				else:
 					self.stateStageStarts[connIdx] = pState.stateStageStarts[minIdx]
@@ -178,6 +175,7 @@ class State(object):
 				self.values[connIdx] = minVal
 				self.schedules[connIdx] = list(pState.schedules[minIdx])
 				self.schedules[connIdx].append(connIdx)
+				# self.schedules[connIdx] = minIdx
 			else:
 				pruneSelf = True
 		return pruneSelf, pruneSibs, nLinks
@@ -196,8 +194,8 @@ class State(object):
 				connection = connObjList[connIdx]
 				permitT, stage = curConnection.getPermitTime(elapse,pState,
 					0,connIdx, connection, True)
-				print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
-					self.stateList, permitT, pState.stateStages[connIdx].id, stage.id)
+				# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
+				# 	self.stateList, permitT, pState.stateStages[connIdx].id, stage.id)
 				jobIdx = self.stateList[connIdx] - 1
 				newJob = connection.jobs[jobIdx]
 				delay, end = newJob.calcDelay(permitT)
@@ -228,8 +226,8 @@ class State(object):
 						parentStage = pState.stateStages[cIdx]
 						permitT, stage = parentConn.getPermitTime(0, pState, cIdx, connIdx,
 							connection)
-						print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
-							self.stateList, permitT, pState.stateStages[cIdx].id, stage.id)
+						# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
+						# 	self.stateList, permitT, pState.stateStages[cIdx].id, stage.id)
 						delay, end = newJob.calcDelay(permitT)
 						if (pState.values[cIdx] + delay) < minVal:
 							minVal = pState.values[cIdx] + delay

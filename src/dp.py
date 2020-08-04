@@ -1,3 +1,4 @@
+import sys
 import json
 import job as Job
 import state as State
@@ -88,8 +89,39 @@ class DyProg():
 
 	def getSolution(self):
 		finalState = self.stateManager.states[-1]
-		val, idx = min((val, idx) for (idx, val) in enumerate(finalState.values))
-		print '\nbest_schedule:{} best_val:{}'.format(finalState.schedules[idx], val)
+		minVal = sys.maxint
+		idx = sys.maxint
+		for i in range(len(finalState.values)):
+			val = finalState.values[i]
+			if val == -1:
+				continue
+			elif val < minVal:
+				minVal = val
+				idx = i
+		# val, idx = min((val, idx) for (idx, val) in enumerate(finalState.values))
+		print '\nbest_schedule:{} best_val:{}'.format(finalState.schedules[idx], minVal)
+
+		# state = finalState
+		# cIdx = idx
+		# # cIdx = finalState.schedules[idx]
+		# while state:
+		# 	pState = state.parentStates[cIdx]
+		# 	# set scheduled value to jobs
+		# 	job = state.jobs[cIdx]
+		# 	jobEnd = state.ends[cIdx]
+		# 	jobDur = job.end - job.start
+		# 	jobStart = jobEnd - jobDur
+		# 	job.setSchedule(jobStart, jobEnd, state.stateStages[cIdx].id)
+		# 	print '{} - (conn={},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
+		# 		sum(state.stateList), cIdx,
+		# 		state.stateStages[cIdx].id,
+		# 		state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.values[cIdx])
+		# 	state = pState
+		# 	print pState.schedules[cIdx]
+		# 	cIdx = pState.schedules[cIdx]
+
+
+
 
 		sched = list(reversed(finalState.schedules[idx]))
 		state = finalState
