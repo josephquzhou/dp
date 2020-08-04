@@ -91,15 +91,21 @@ class DyProg():
 		finalState = self.stateManager.states[-1]
 		minVal = sys.maxint
 		idx = sys.maxint
-		for i in range(len(finalState.values)):
-			val = finalState.values[i]
-			if val == -1:
-				continue
-			elif val < minVal:
+		for k in finalState.pUnits.keys():
+			val = finalState.pUnits[k].value
+			if val < minVal:
 				minVal = val
-				idx = i
-		# val, idx = min((val, idx) for (idx, val) in enumerate(finalState.values))
-		print '\nbest_schedule:{} best_val:{}'.format(finalState.schedules[idx], minVal)
+				idx = k
+		print '\nbest_schedule:{} best_val:{}'.format(finalState.pUnits[idx].schedule, minVal)
+
+		# for i in range(len(finalState.values)):
+		# 	val = finalState.values[i]
+		# 	if val == -1:
+		# 		continue
+		# 	elif val < minVal:
+		# 		minVal = val
+		# 		idx = i
+		# print '\nbest_schedule:{} best_val:{}'.format(finalState.schedules[idx], minVal)
 
 		# state = finalState
 		# cIdx = idx
@@ -123,21 +129,21 @@ class DyProg():
 
 
 
-		sched = list(reversed(finalState.schedules[idx]))
+		sched = list(reversed(finalState.pUnits[idx].schedule))
 		state = finalState
 		cIdx = idx
 		for cIdx in sched:
-			pState = state.parentStates[cIdx]
+			pState = state.pUnits[cIdx].pState
 			# set scheduled value to jobs
-			job = state.jobs[cIdx]
-			jobEnd = state.ends[cIdx]
+			job =  state.pUnits[cIdx].job #.jobs[cIdx]
+			jobEnd =  state.pUnits[cIdx].end #.ends[cIdx]
 			jobDur = job.end - job.start
 			jobStart = jobEnd - jobDur
-			job.setSchedule(jobStart, jobEnd, state.stateStages[cIdx].id)
+			job.setSchedule(jobStart, jobEnd,  state.pUnits[cIdx].stage.id) #.stateStages[cIdx].id)
 			print '{} - (conn={},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
 				sum(state.stateList), cIdx,
-				state.stateStages[cIdx].id,
-				state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.values[cIdx])
+				state.pUnits[cIdx].stage.id,
+				state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.pUnits[cIdx].value)
 			state = pState
 
 		total_delay = 0

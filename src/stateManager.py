@@ -29,7 +29,11 @@ class StateManager():
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
 		initState = State.State([0]*self.nRoutes)
-		initState.stateStages = [curStage]*self.nRoutes
+		# Joe: create all PUnits. however I believe we only need one
+		# try to figure it out later
+		for i in range(self.nRoutes):
+			initState.pUnits[i] = State.ParentUnit(i,None, curStage)
+		# initState.stateStages = [curStage]*self.nRoutes
 		self.newStates.append(initState)
 		self.states.append(initState)
 		self.jobIdx = 0
@@ -84,9 +88,12 @@ class StateManager():
 			self.newStates = []
 		else:
 			for state in self.newStates:
-				if len(state.parentStates) > 0:
+				if len(state.pUnits) > 0:
 					selfRemoveList = []
-					for connIdx, pState in state.parentStates.iteritems():
+					for connIdx, pUnit in state.pUnits.iteritems():
+						pState = pUnit.pState
+						if pState == None:
+							continue
 						pruneSelf, pruneSibs, numLinks = state.updateVal(
 							self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
 						if pruneSelf:
@@ -103,7 +110,7 @@ class StateManager():
 					self.printState(state)
 			while self.newStates:
 				state = self.newStates.pop()
-				if len(state.parentStates) == 0:
+				if len(state.pUnits) == 0:
 					print '   prune ... {}'.format(state.stateList)
 					# self.printState(state)
 					self.states.remove(state)
@@ -160,13 +167,22 @@ class StateManager():
 
 	def printState(self, state):
 		retval = 'state: '+str(state.totalVal())+' '+str(state)
-		if len(state.parentStates) > 0:
+		if len(state.pUnits) > 0:
 			retval += " parent_states:"
-			for connIdx in state.parentStates.keys():
-				retval += ' {'+ str(connIdx) + ': ' + str(state.parentStates[connIdx])+'}'
-		retval += ' sched:'+str(state.schedules)
-		retval += ' vals:'+str(state.values)
-		retval += ' ends:'+str(state.ends)
+			for connIdx in state.pUnits.keys():
+				retval += ' {'+ str(connIdx) + ': ' + str(state.pUnits[connIdx].pState)+'}'
+		sched = []
+		vals = []
+		ends = []
+		for i in range(len(state.stateList)):
+			if i in state.pUnits.keys():
+				pUnit = state.pUnits[i]
+				sched.append(pUnit.schedule)
+				vals.append(pUnit.value)
+				ends.append(pUnit.end)
+		retval += ' sched:'+str(sched)
+		retval += ' vals:'+str(vals)
+		retval += ' ends:'+str(ends)
 		print retval
 
 	def printStates(self):

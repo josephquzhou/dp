@@ -31,14 +31,23 @@ class Connection():
 	# 	return t
 
 	def getPermitTime(self, elapse, pState, pConnIdx, cConnIdx, cConn, firstPhase=False):
-		pConnEnd = pState.ends[pConnIdx]
-		pStage = pState.stateStages[pConnIdx]
+		pUnit = pState.pUnits[pConnIdx]
+		pConnEnd = pUnit.end
+		pStage = pUnit.stage
+		# pConnEnd = pState.ends[pConnIdx]
+		# pStage = pState.stateStages[pConnIdx]
 		stage = pStage
 		if cConn in pStage.conns:
 			if cConnIdx == pConnIdx:
-				t = pState.ends[cConnIdx]
+				# t = pState.ends[cConnIdx]
+				t = pUnit.end
 			else:
-				t = max(pState.ends[cConnIdx], pState.stateStageStarts[pConnIdx])
+				# t = max(pState.ends[cConnIdx], pState.stateStageStarts[pConnIdx])
+				# different conns belong to the same stage
+				if cConnIdx in pState.pUnits.keys():
+					t = pState.pUnits[cConnIdx].end
+				else:
+					t = pUnit.stageStart
 				# print '   JJJ1: pState.ends[{}]={} pState.stateStageStarts[{}]={}'.format(
 				# 	cConnIdx,
 				# 	pState.ends[cConnIdx], pConnIdx, pState.stateStageStarts[pConnIdx])
@@ -46,7 +55,7 @@ class Connection():
 			if firstPhase:
 				t = max(0, pStage.min - elapse) + pStage.clearance
 			else:
-				t = max(pState.ends[pConnIdx], pStage.min) + pStage.clearance
+				t = max(pState.pUnits[pConnIdx].end, pStage.min) + pStage.clearance
 			stage = pStage.nextStage
 			while not cConn in stage.conns:
 				t += stage.min + stage.clearance
