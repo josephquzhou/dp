@@ -32,7 +32,7 @@ class StateManager():
 		# Joe: create all PUnits. however I believe we only need one
 		# try to figure it out later
 		for i in range(self.nRoutes):
-			initState.pUnits[i] = State.ParentUnit(i,None, curStage)
+			initState.pUnits[i] = State.ParentUnit(i,None,curStage)
 		# initState.stateStages = [curStage]*self.nRoutes
 		self.newStates.append(initState)
 		self.states.append(initState)
@@ -61,13 +61,22 @@ class StateManager():
 				if newState.getVal(j) == self.numJob[j]:
 					continue
 				newState.addVal(j, 1)	#modify newState
-				if not newState in self.states:
+				try:
+					idx = self.newStates.index(newState)
+				except ValueError:
 					newState.addParentState(j,parentState)
 					self.states.append(newState)
 					self.newStates.append(newState)
 				else:
-					idx = self.states.index(newState)
-					self.states[idx].addParentState(j,parentState)
+					self.newStates[idx].addParentState(j,parentState)
+
+				# if not newState in self.newStates:
+				# 	newState.addParentState(j,parentState)
+				# 	self.states.append(newState)
+				# 	self.newStates.append(newState)
+				# else:
+				# 	idx = self.newStates.index(newState)
+				# 	self.newStates[idx].addParentState(j,parentState)
 		self.stateIdx= endIdx
 		self.jobIdx += 1
 
@@ -152,7 +161,7 @@ class StateManager():
 		retval += ' jobs:'+str(jobs)
 		print retval
 
-	def printStates(self):
-		for state in self.states:
-			self.printState(state)
-		print 'total states: ', len(self.states)
+	# def printStates(self):
+	# 	for state in self.states:
+	# 		self.printState(state)
+	# 	print 'total states: ', len(self.states)
