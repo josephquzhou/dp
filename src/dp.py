@@ -6,6 +6,7 @@ import stage as Stage
 import connection as Connection
 import stateManager as StateManager
 import random
+import time
 
 random.seed(30)
 
@@ -18,21 +19,6 @@ class DyProg():
 		self.curConn = data['job']['curConn']
 		self.curStage = data['job']['curStage']
 		self.elapse = data['job']['elapse']
-		# self.NumJob = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
-		# self.JobStart = [0, 168, 15, 55, 0, 111, 161]
-		# self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
-		# self.JobStart = [0, 168, 15, 55, 0, 111, 161]
-		# self.JobEnd = [67, 198, 25, 65, 83, 121, 191]
-
-		# connections
-		# self.connMin = [0,0,0,40,0,0,40,0,0,0,40,0,0] 
-		# self.connMax = [0,0,0,310,0,0,120,0,0,0,280,0,0] 
-		# self.connSequence = [3,6,10]	#seq changing seq
-		# self.curConn = 3				#current conn
-		# self.curStage = 5
-		# self.curStage = 0
-		# self.elapse = 0
-		# self.elapse = 50
 
 		# jobIdx: 0, 1, 2, ...
 		self.jobs = dict() 		# {jobIdx: jobObj}
@@ -78,6 +64,7 @@ class DyProg():
 	def run(self, old=False):
 		total_states = 0
 		total_links = 0
+		runStart = time.time()
 		while self.stateManager.hasNewStates():
 			if old:
 				subtotal, nLinks = self.stateManager.exploreNewStatesOld()
@@ -85,9 +72,12 @@ class DyProg():
 				subtotal, nLinks = self.stateManager.exploreNewStates()
 			total_states += subtotal
 			total_links += nLinks
+		runDur = time.time() - runStart
+		print 'total jobs: {}   total conns: {}'.format(sum(self.NumJob), len(self.conns))
 		print 'total explored states: {}     links: {}'.format(total_states, total_links)
+		print 'total run duration: {:.3f} milliseconds'.format(runDur*1000)
 
-	def getSolution(self):
+	def getSolutionSummary(self):
 		finalState = self.stateManager.states[-1]
 		minVal = sys.maxint
 		idx = sys.maxint
@@ -98,36 +88,18 @@ class DyProg():
 				idx = k
 		print '\nbest_schedule:{} best_val:{}'.format(finalState.pUnits[idx].schedule, minVal)
 
-		# for i in range(len(finalState.values)):
-		# 	val = finalState.values[i]
-		# 	if val == -1:
-		# 		continue
-		# 	elif val < minVal:
-		# 		minVal = val
-		# 		idx = i
-		# print '\nbest_schedule:{} best_val:{}'.format(finalState.schedules[idx], minVal)
-
-		# state = finalState
-		# cIdx = idx
-		# # cIdx = finalState.schedules[idx]
-		# while state:
-		# 	pState = state.parentStates[cIdx]
-		# 	# set scheduled value to jobs
-		# 	job = state.jobs[cIdx]
-		# 	jobEnd = state.ends[cIdx]
-		# 	jobDur = job.end - job.start
-		# 	jobStart = jobEnd - jobDur
-		# 	job.setSchedule(jobStart, jobEnd, state.stateStages[cIdx].id)
-		# 	print '{} - (conn={},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
-		# 		sum(state.stateList), cIdx,
-		# 		state.stateStages[cIdx].id,
-		# 		state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.values[cIdx])
-		# 	state = pState
-		# 	print pState.schedules[cIdx]
-		# 	cIdx = pState.schedules[cIdx]
-
-
-
+	def getSolution(self):
+		finalState = self.stateManager.states[-1]
+		# minVal = 0
+		minVal = sys.maxint
+		idx = sys.maxint
+		for k in finalState.pUnits.keys():
+			val = finalState.pUnits[k].value
+			# if val > minVal:
+			if val < minVal:
+				minVal = val
+				idx = k
+		print '\nbest_schedule:{} best_val:{}'.format(finalState.pUnits[idx].schedule, minVal)
 
 		sched = list(reversed(finalState.pUnits[idx].schedule))
 		state = finalState

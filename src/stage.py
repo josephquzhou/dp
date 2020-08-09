@@ -39,19 +39,6 @@ class StageManager():
 		skips = data['phase']['skips']
 		stageOrder = data['phase']['stageOrder']
 
-		# # connsList = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
-		# connsList = [[9,12],[10,11,12],[7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
-		# # mins = [23, 0, 0, 100, 0, 120]
-		# mins = [23, 0, 0, 100, 0, 50]
-		# maxs = [43,10,10,600,10,300]
-		# # mins = [2, 2, 2, 2, 2, 2]
-		# # maxs = [4, 4, 4, 4, 4, 4]
-		# sfrs = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
-		# startups = [20, 20, 20, 20, 20, 20]
-		# setups = [60, 0, 0, 60, 0, 60]
-		# # setups = [30, 30, 30, 30, 30, 30]
-		# skips = [True, True, True, False, True, False]
-		# stageOrder = [1,2,3,4,5,0]
 		self.stages = self.createStages(self.conns, connsList, mins, maxs, sfrs, startups, setups,skips, stageOrder)
 
 		# self.BetweenStage = self.createBetweenStages(self.stages)

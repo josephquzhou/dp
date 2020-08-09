@@ -71,15 +71,6 @@ class StateManager():
 		self.stateIdx= endIdx
 		self.jobIdx += 1
 
-	# def exploreNewState(self, state):
-	# 	for connIdx, pState in state.parentStates.iteritems():
-	# 		pruneSibs = state.updateVal(self.curConnIdx, self.connOjbs, connIdx, pState)
-	# 		self.printState(state)
-	# 		print 'prunSibs: ', pruneSibs
-	# 		if pruneSibs:
-	# 			pState.removeSiblings(connIdx)
-
-
 	def exploreNewStates(self):
 		total_states = 0
 		total_links = 0
@@ -94,13 +85,15 @@ class StateManager():
 						pState = pUnit.pState
 						if pState == None:
 							continue
-						pruneSelf, pruneSibs, numLinks = state.updateVal(
+						pruneSelf, pruneAllSibs, numLinks = state.updateVal(
 							self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
 						if pruneSelf:
 							selfRemoveList.append([pState, connIdx])
 							# pState.removeLinks(connIdx, True)
-						elif pruneSibs:
+						elif pruneAllSibs:
 							pState.removeLinks(connIdx, False)
+						# elif pruneYoungSibs:
+						# 	pState.removeYoung(connIdx, False)
 						# raw_input("Press Enter to continue...")
 						total_links += numLinks
 						# print ' jjjjj: {}'.format(pState.stateList)
@@ -111,8 +104,7 @@ class StateManager():
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.pUnits) == 0:
-					print '   prune ... {}'.format(state.stateList)
-					# self.printState(state)
+					# print '   prune ... {}'.format(state.stateList)
 					self.states.remove(state)
 		return total_states, total_links	
 
@@ -139,15 +131,25 @@ class StateManager():
 		sched = []
 		vals = []
 		ends = []
+		stages = []
+		jobs = []
 		for i in range(len(state.stateList)):
 			if i in state.pUnits.keys():
 				pUnit = state.pUnits[i]
 				sched.append(pUnit.schedule)
 				vals.append(pUnit.value)
 				ends.append(pUnit.end)
+				if pUnit.job:
+					jobs.append(pUnit.job.id)
+					stages.append(pUnit.stage.id)
+				else:
+					jobs.append(-1)
+					stages.append(-1)
 		retval += ' sched:'+str(sched)
 		retval += ' vals:'+str(vals)
 		retval += ' ends:'+str(ends)
+		retval += ' stages:'+str(stages)
+		retval += ' jobs:'+str(jobs)
 		print retval
 
 	def printStates(self):
