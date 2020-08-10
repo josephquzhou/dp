@@ -194,107 +194,94 @@ class State(object):
 	# update vals of 'this' state according to parent states
 	# algorithm complexity = searchSpace * nConn^2 
 	# the alg complexity is the same as in xiao-feng's paper
-	def updateVals(self, elapse, curConnIdx, connObjList):
-		total_links = 0
-		for connIdx, pUnit in self.pUnits.iteritems():
-			# print
-			# special case for init state (e.g. [0,0,0])
-			pState = pUnit.pState
-			if sum(pState.stateList) == 0:
-				curConnection = connObjList[curConnIdx]
-				connection = connObjList[connIdx]
-				permitT, stage = curConnection.getPermitTime(elapse,pState,
-					0,connIdx, connection, True)
-				# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
-				# 	self.stateList, permitT, pState.stateStages[connIdx].id, stage.id)
-				jobIdx = self.stateList[connIdx] - 1
-				newJob = connection.jobs[jobIdx]
-				delay, end = newJob.calcDelay(permitT)
-				pUnit.stage = stage
-				# self.stateStages[connIdx] = stage
-				# if stage != pState.stateStages[0]:
-				if stage != pState.pUnits[0].stage:
-					pUnit.stageStart = permitT
-					# self.stateStageStarts[connIdx] = permitT
-				pUnit.job = newJob
-				pUnit.end = end
-				pUnit.value = delay
-				pUnit.schedule = list(pState.pUnits[connIdx].schedule)
-				pUnit.schedule.append(connIdx)
-				# self.jobs[connIdx] = newJob
-				# self.ends[connIdx] = end
-				# self.values[connIdx] = delay
-				# self.schedules[connIdx] = list(pState.schedules[connIdx])
-				# self.schedules[connIdx].append(connIdx)
-				total_links += 1
-			# normal case
-			else:
-				connection = connObjList[connIdx]
-				jobIdx = self.stateList[connIdx] - 1
-				newJob = connection.jobs[jobIdx]
-				minVal = sys.maxint
-				minIdx = sys.maxint
-				minEnd = 0
-				minPermitT = 0
-				minStage = None
-				minJob = None
-				for cIdx in pState.pUnits.keys():
-					# check whether pUnit is valid
-					if pState.pUnits[cIdx].value == -1:
-						continue
- 					parentConn = connObjList[cIdx]
-					parentStage = pState.pUnits[cIdx].stage #stateStages[cIdx]
-					permitT, stage, stageStart = parentConn.getPermitTime1(0, pState, cIdx, connIdx,
-						connection)
-					# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
-					# 	self.stateList, permitT, pState.stateStages[cIdx].id, stage.id)
-					delay, end = newJob.calcDelay(permitT)
-					# max-green constraint
-					if end > stageStart + stage.max:
-					# if connIdx == cIdx and end  > pState.pUnits[cIdx].stageStart + stage.max:
-						print 'jjj   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-							pState.stateList,connIdx,self.stateList,stage.id,end,
-							stageStart,stage.max)
-						self.pUnits[connIdx].stage = stage.nextStage
-						# self.pUnits[connIdx].stageStart =  permitT
-						total_links += 1
-						continue
-					if (pState.pUnits[cIdx].value + delay) < minVal:
-						minVal = pState.pUnits[cIdx].value + delay
-						minIdx = cIdx
-						minEnd = end
-						minPermitT = permitT
-						minStage = stage
-						minJob = newJob
-					total_links += 1
+	# def updateVals(self, elapse, curConnIdx, connObjList):
+	# 	total_links = 0
+	# 	for connIdx, pUnit in self.pUnits.iteritems():
+	# 		# print
+	# 		# special case for init state (e.g. [0,0,0])
+	# 		pState = pUnit.pState
+	# 		if sum(pState.stateList) == 0:
+	# 			curConnection = connObjList[curConnIdx]
+	# 			connection = connObjList[connIdx]
+	# 			permitT, stage = curConnection.getPermitTime(elapse,pState,
+	# 				0,connIdx, connection, True)
+	# 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
+	# 			# 	self.stateList, permitT, pState.stateStages[connIdx].id, stage.id)
+	# 			jobIdx = self.stateList[connIdx] - 1
+	# 			newJob = connection.jobs[jobIdx]
+	# 			delay, end = newJob.calcDelay(permitT)
+	# 			pUnit.stage = stage
+	# 			# self.stateStages[connIdx] = stage
+	# 			# if stage != pState.stateStages[0]:
+	# 			if stage != pState.pUnits[0].stage:
+	# 				pUnit.stageStart = permitT
+	# 				# self.stateStageStarts[connIdx] = permitT
+	# 			pUnit.job = newJob
+	# 			pUnit.end = end
+	# 			pUnit.value = delay
+	# 			pUnit.schedule = list(pState.pUnits[connIdx].schedule)
+	# 			pUnit.schedule.append(connIdx)
+	# 			# self.jobs[connIdx] = newJob
+	# 			# self.ends[connIdx] = end
+	# 			# self.values[connIdx] = delay
+	# 			# self.schedules[connIdx] = list(pState.schedules[connIdx])
+	# 			# self.schedules[connIdx].append(connIdx)
+	# 			total_links += 1
+	# 		# normal case
+	# 		else:
+	# 			connection = connObjList[connIdx]
+	# 			jobIdx = self.stateList[connIdx] - 1
+	# 			newJob = connection.jobs[jobIdx]
+	# 			minVal = sys.maxint
+	# 			minIdx = sys.maxint
+	# 			minEnd = 0
+	# 			minPermitT = 0
+	# 			minStage = None
+	# 			minJob = None
+	# 			for cIdx in pState.pUnits.keys():
+	# 				# check whether pUnit is valid
+	# 				if pState.pUnits[cIdx].value == -1:
+	# 					continue
+ # 					parentConn = connObjList[cIdx]
+	# 				parentStage = pState.pUnits[cIdx].stage #stateStages[cIdx]
+	# 				permitT, stage, stageStart = parentConn.getPermitTime1(0, pState, cIdx, connIdx,
+	# 					connection)
+	# 				# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
+	# 				# 	self.stateList, permitT, pState.stateStages[cIdx].id, stage.id)
+	# 				delay, end = newJob.calcDelay(permitT)
+	# 				# max-green constraint
+	# 				if end > stageStart + stage.max:
+	# 				# if connIdx == cIdx and end  > pState.pUnits[cIdx].stageStart + stage.max:
+	# 					print 'jjj   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+	# 						pState.stateList,connIdx,self.stateList,stage.id,end,
+	# 						stageStart,stage.max)
+	# 					self.pUnits[connIdx].stage = stage.nextStage
+	# 					# self.pUnits[connIdx].stageStart =  permitT
+	# 					total_links += 1
+	# 					continue
+	# 				if (pState.pUnits[cIdx].value + delay) < minVal:
+	# 					minVal = pState.pUnits[cIdx].value + delay
+	# 					minIdx = cIdx
+	# 					minEnd = end
+	# 					minPermitT = permitT
+	# 					minStage = stage
+	# 					minJob = newJob
+	# 				total_links += 1
 
-				# if minVal != sys.maxint:
-				# 	pUnit = self.pUnits[connIdx]
-				# 	pUnit.stage = minStage
-				# 	if not minStage == pState.stateStages[minIdx]:
-				# 		self.stateStageStarts[connIdx] = minPermitT
-				# 	else:
-				# 		self.stateStageStarts[connIdx] = pState.stateStageStarts[minIdx]
-				# 	self.jobs[connIdx] = minJob
-				# 	self.ends[connIdx] = minEnd
-				# 	self.values[connIdx] = minVal
-				# 	self.schedules[connIdx] = list(pState.schedules[minIdx])
-				# 	self.schedules[connIdx].append(connIdx)
+	# 			if minVal != sys.maxint:
+	# 				pUnit = self.pUnits[connIdx]
+	# 				pUnit.stage = minStage
+	# 				if minStage != pState.pUnits[minIdx].stage:
+	# 					pUnit.stageStart =  minPermitT
+	# 				else:
+	# 					pUnit.stageStart = pState.pUnits[minIdx].stageStart
+	# 				pUnit.job = minJob
+	# 				pUnit.end = minEnd
+	# 				pUnit.value = minVal
+	# 				pUnit.schedule = list(pState.pUnits[minIdx].schedule)
+	# 				pUnit.schedule.append(connIdx)
 
-				if minVal != sys.maxint:
-					pUnit = self.pUnits[connIdx]
-					pUnit.stage = minStage
-					if minStage != pState.pUnits[minIdx].stage:
-						pUnit.stageStart =  minPermitT
-					else:
-						pUnit.stageStart = pState.pUnits[minIdx].stageStart
-					pUnit.job = minJob
-					pUnit.end = minEnd
-					pUnit.value = minVal
-					pUnit.schedule = list(pState.pUnits[minIdx].schedule)
-					pUnit.schedule.append(connIdx)
-
-		return total_links
+	# 	return total_links
 
 	def genExploreSeq(self,curConnIdx):
 		orig = range(len(self.stateList))

@@ -5,6 +5,7 @@ import state as State
 import stage as Stage
 import connection as Connection
 import stateManager as StateManager
+import stateManager2 as StateManager2
 import random
 import time
 
@@ -29,7 +30,8 @@ class DyProg():
 		self.init()
 		self.stateManager = StateManager.StateManager(self.elapse,self.curConn,
 			self.stageManager.stages[self.curStage], self.conns)
-
+		self.stateManager2 = StateManager2.StateManager(self.elapse,self.curConn,
+			self.stageManager.stages[self.curStage], self.conns)
 		self.solution = []
 
 	def init(self):
@@ -65,30 +67,37 @@ class DyProg():
 		total_states = 0
 		total_links = 0
 		runStart = time.time()
-		while self.stateManager.hasNewStates():
-			if old:
-				subtotal, nLinks = self.stateManager.exploreNewStatesOld()
-			else:
+		if old:
+			while self.stateManager2.hasNewStates():
+				subtotal, nLinks = self.stateManager2.exploreNewStatesOld()
+				total_states += subtotal
+				total_links += nLinks
+		else:
+			while self.stateManager.hasNewStates():
 				subtotal, nLinks = self.stateManager.exploreNewStates()
-			total_states += subtotal
-			total_links += nLinks
+				total_states += subtotal
+				total_links += nLinks	
 		runDur = time.time() - runStart
 		print 'total jobs: {}   total conns: {}'.format(sum(self.NumJob), len(self.conns))
 		print 'total explored states: {}     links: {}'.format(total_states, total_links)
 		print 'total run duration: {:.3f} milliseconds'.format(runDur*1000)
 
-	def getSolutionSummary(self):
-		finalState = self.stateManager.states[-1]
-		minVal = sys.maxint
-		idx = sys.maxint
-		for k in finalState.pUnits.keys():
-			val = finalState.pUnits[k].value
-			if val < minVal:
-				minVal = val
-				idx = k
-		print '\nbest_schedule:{} best_val:{}'.format(finalState.pUnits[idx].schedule, minVal)
+	# def getSolutionSummary(self):
+	# 	finalState = self.stateManager.states[-1]
+	# 	minVal = sys.maxint
+	# 	idx = sys.maxint
+	# 	for k in finalState.pUnits.keys():
+	# 		val = finalState.pUnits[k].value
+	# 		if val < minVal:
+	# 			minVal = val
+	# 			idx = k
+	# 	print '\nbest_schedule:{} best_val:{}'.format(finalState.pUnits[idx].schedule, minVal)
 
-	def getSolution(self):
+	def getSolution(self,old=False):
+		if old:
+			self.stateManager2.getSolution(self.conns)
+			return
+
 		finalState = self.stateManager.states[-1]
 		# minVal = 0
 		minVal = sys.maxint

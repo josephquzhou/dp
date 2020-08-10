@@ -19,5 +19,4 @@ with open(filename, 'r') as input:
 dp = dp.DyProg(data)
 
 dp.run(old)
-# dp.getSolutionSummary()
-dp.getSolution()
+dp.getSolution(old)

@@ -70,39 +70,45 @@ class Connection():
 		return t, stage, stageStart
 
 	def getPermitTime1(self, elapse, pState, pConnIdx, cConnIdx, cConn, firstPhase=False):
-		pUnit = pState.pUnits[pConnIdx]
-		pConnEnd = pUnit.end
-		pStage = pUnit.stage
-		# pConnEnd = pState.ends[pConnIdx]
-		# pStage = pState.stateStages[pConnIdx]
+		pConnEnd = pState.ends[pConnIdx]
+		pStage = pState.stateStages[pConnIdx]
 		stage = pStage
 		if cConn in pStage.conns:
 			if cConnIdx == pConnIdx:
-				# t = pState.ends[cConnIdx]
-				t = pUnit.end
+				t = pState.ends[cConnIdx]
 			else:
-				# t = max(pState.ends[cConnIdx], pState.stateStageStarts[pConnIdx])
 				# different conns belong to the same stage
-				if cConnIdx in pState.pUnits.keys():
-					t = pState.pUnits[cConnIdx].end
+				if cConnIdx in pState.parentStates.keys():
+					t = pState.ends[cConnIdx]
 				else:
-					t = pUnit.stageStart
-			stageStart = pUnit.stageStart
+					t = pState.stateStageStarts[pConnIdx] + pStage.startup
+			stageStart = pState.stateStageStarts[pConnIdx]
+				# t = max(pState.ends[cConnIdx], pState.stateStageStarts[pConnIdx])
+				# print '   JJJ1: pState.ends[{}]={} pState.stateStageStarts[{}]={}'.format(
+				# 	cConnIdx,
+				# 	pState.ends[cConnIdx], pConnIdx, pState.stateStageStarts[pConnIdx])
 		else:
 			if firstPhase:
 				t = max(0, pStage.min - elapse) + pStage.clearance
 			else:
-				t = max(pState.pUnits[pConnIdx].end, pStage.min) + pStage.clearance
+				jobEnd = 0
+				for pcIdx in pState.parentStates.keys():
+					if pState.stateStages[pcIdx] == stage and pState.ends[pcIdx] > jobEnd:
+						jobEnd = pState.ends[pcIdx]
+				t = max(jobEnd, pState.stateStageStarts[pConnIdx] + pStage.min) + pStage.clearance
 			stage = pStage.nextStage
-			while not cConn in stage.conns:
-				# t += stage.min + stage.clearance
-				# Joe: the following code if-check should be activated
-				if not stage.isSkipable():
-					t +=  stage.min + stage.clearance
+			while stage.isSkipable():
 				stage = stage.nextStage
-			t += stage.startup
+			while not cConn in stage.conns:
+				t += stage.min + stage.clearance
+				# Joe: the following code if-check should be activated
+				# if not stage.isSkipable():
+				# 	t +=  stage.min + stage.clearance
+				stage = stage.nextStage
+				while stage.isSkipable():
+					stage = stage.nextStage
 			stageStart = t
-		# print '   JJJ3: {}'.format(t)
+			t += stage.startup
 		return t, stage, stageStart
 
 	# required to use connObj as dict key

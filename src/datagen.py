@@ -8,10 +8,10 @@ data = {}
 
 def gendata(filename):
 	global data
-	# data['job'] = genjob1()
-	# data['phase'] = genphase1()
-	data['job'] = genjob3()
-	data['phase'] = genphase2()
+	data['job'] = genjob1()
+	data['phase'] = genphase1()
+	# data['job'] = genjob3()
+	# data['phase'] = genphase2()
  	with open(filename,"w") as outfile:
 		json.dump(data, outfile, sort_keys=True, indent=4)
 
@@ -70,8 +70,8 @@ def genphase1():
 	# phase['connsList'] = [[9,12],[11,12],[7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
 	phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
 	phase['mins'] = [23, 0, 0, 100, 0, 50]
-	# phase['maxs'] = [43,10,10,122,10,300]
-	phase['maxs'] = [43,10,10,600,10,300]
+	phase['maxs'] = [43,10,10,122,10,300]
+	# phase['maxs'] = [43,10,10,600,10,300]
 	phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
 	phase['startups'] = [20, 20, 20, 20, 20, 20]
 	phase['setups'] = [60, 0, 0, 60, 0, 60]
