@@ -45,11 +45,11 @@ def genjob2():
 
 def genjob3():
 	job = {}
-	njob3 = random.randint(2,3)
-	njob6 = random.randint(2,3)
-	njob9 = random.randint(2,3)
-	njob10 = random.randint(2,3)
-	njob12 = random.randint(2,3)
+	njob3 = random.randint(2,10)
+	njob6 = random.randint(2,10)
+	njob9 = random.randint(2,10)
+	njob10 = random.randint(2,10)
+	njob12 = random.randint(2,10)
 
 	job['NumJob'] = [0, 0, 0, njob3, 0, 0, njob6, 0, 0, njob9, njob10, 0, njob12]
 	job['JobStart'] = []

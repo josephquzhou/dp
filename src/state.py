@@ -15,6 +15,7 @@ class ParentUnit():
 		self.end = 0
 		self.value = -1
 		self.schedule = []
+		self.lock = False
 
 class State(object):
 	def __init__(self,stateList):
@@ -66,7 +67,6 @@ class State(object):
 
 	def updateVal(self, elapse, curConnIdx, connObjList, connIdx, pState):
 		pruneSelf = False
-		pruneAllSibs = False
 		# pruneYoungSibs = False
 		connection = connObjList[connIdx]
 		jobIdx = self.stateList[connIdx] - 1
@@ -90,12 +90,13 @@ class State(object):
 			pUnit.value = delay
 			# pUnit.schedule = list(pState.pUnits[connIdx].schedule)
 			pUnit.schedule.append(connIdx)
-
-			if curConnIdx == connIdx and end < stage.min - elapse:
-				# print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
-				# 	pState.stateList,connIdx,self.stateList,end,
-				# 	pUnit.stageStart,stage.min)
-				pruneAllSibs = True
+			if end < stage.min - elapse:
+				pUnit.lock = True
+			# if curConnIdx == connIdx and end < stage.min - elapse:
+				print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
+					pState.stateList,connIdx,self.stateList,end,
+					pUnit.stageStart,stage.min)
+				# pruneAllSibs = True
 			# elif curConnIdx == connIdx and end > pUnit.stageStart + stage.max - elapse:
 			if connIdx == curConnIdx:
 				if end > stageStart + stage.max - elapse:
@@ -132,6 +133,8 @@ class State(object):
 			minStageStart = 0
 			for cIdx in pState.pUnits.keys(): 
 				ppUnit = pState.pUnits[cIdx]
+				if ppUnit.lock:
+					continue
 				parentConn = connObjList[cIdx]
 				parentStage = ppUnit.stage
 				permitT, stage, stageStart = parentConn.getPermitTime(0, pState, cIdx, connIdx,
@@ -146,7 +149,11 @@ class State(object):
 					# 	pState.pUnits[cIdx].stageStart,stage.max)
 					nLinks += 1
 					continue
-
+				if connIdx == cIdx and end < stageStart + stage.min:
+					print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
+						pState.stateList,connIdx,self.stateList,stage.id, end,
+						ppUnit.stageStart,stage.min)
+					ppUnit.lock = True
 				if (ppUnit.value + delay) < minVal:
 					minVal = ppUnit.value + delay
 					minIdx = cIdx
@@ -179,10 +186,6 @@ class State(object):
 				pUnit = self.pUnits[connIdx]
 				pUnit.stage = minStage
 				pUnit.stageStart = minStageStart
-				# if minStage != pState.pUnits[minIdx].stage:
-				# 	pUnit.stageStart = minPermitT
-				# else:
-				# 	pUnit.stageStart = pState.pUnits[minIdx].stageStart
 				pUnit.job = minJob
 				pUnit.end = minEnd
 				pUnit.value = minVal
@@ -193,7 +196,7 @@ class State(object):
 			else:
 				pruneSelf = True
 		# return pruneSelf, pruneAllSibs, pruneYoungSibs, nLinks
-		return pruneSelf, pruneAllSibs, nLinks
+		return pruneSelf, nLinks
 
 
 
