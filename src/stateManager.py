@@ -89,7 +89,8 @@ class StateManager():
 		else:
 			for state in self.newStates:
 				if len(state.pUnits) > 0:
-					selfRemoveList = []
+					removeList = []
+					# saveList = []
 					for connIdx, pUnit in state.pUnits.iteritems():
 						pState = pUnit.pState
 						if pState == None:
@@ -97,9 +98,10 @@ class StateManager():
 						pruneSelf, pruneAllSibs, numLinks = state.updateVal(
 							self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
 						if pruneSelf:
-							selfRemoveList.append([pState, connIdx])
+							removeList.append([pState, connIdx])
 							# pState.removeLinks(connIdx, True)
 						elif pruneAllSibs:
+							# saveList.append([pState, connIdx])
 							pState.removeLinks(connIdx, False)
 						# elif pruneYoungSibs:
 						# 	pState.removeYoung(connIdx, False)
@@ -107,7 +109,7 @@ class StateManager():
 						total_links += numLinks
 						# print ' jjjjj: {}'.format(pState.stateList)
 					total_states += 1
-					for pState, connIdx in selfRemoveList:
+					for pState, connIdx in removeList:
 						pState.removeLinks(connIdx, True)
 					self.printState(state)
 			while self.newStates:

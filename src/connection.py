@@ -36,7 +36,12 @@ class Connection():
 		pStage = pUnit.stage
 		stage = pStage
 		if cConn in pStage.conns:
-			if cConnIdx == pConnIdx:
+			if firstPhase:
+				t = 0
+			# elif cConnIdx == pConnIdx:
+			# 	t = pState.ends[pConnIdx]
+
+			elif cConnIdx == pConnIdx:
 				t = pUnit.end
 			else:
 				# different conns belong to the same stage
@@ -51,7 +56,7 @@ class Connection():
 			else:
 				jobEnd = 0
 				for pcIdx in pState.pUnits.keys():
-					if pState.pUnits[pcIdx].stage == stage and pState.pUnits[pcIdx].end > jobEnd:
+					if pState.pUnits[pcIdx].stage == pStage and pState.pUnits[pcIdx].end > jobEnd:
 						jobEnd = pState.pUnits[pcIdx].end
 				t = max(jobEnd, pUnit.stageStart + pStage.min) + pStage.clearance
 			stage = pStage.nextStage
@@ -70,40 +75,40 @@ class Connection():
 		return t, stage, stageStart
 
 	def getPermitTime1(self, elapse, pState, pConnIdx, cConnIdx, cConn, firstPhase=False):
-		pConnEnd = pState.ends[pConnIdx]
+		# pConnEnd = pState.ends[pConnIdx]
 		pStage = pState.stateStages[pConnIdx]
-		stage = pStage
+		stage = pStage # as return val
+		# same stage
 		if cConn in pStage.conns:
-			if cConnIdx == pConnIdx:
-				t = pState.ends[cConnIdx]
+			if firstPhase:
+				t = 0
+			elif cConnIdx == pConnIdx:
+				t = pState.ends[pConnIdx]
 			else:
 				# different conns belong to the same stage
-				if cConnIdx in pState.parentStates.keys():
-					t = pState.ends[cConnIdx]
-				else:
+				if pState.ends[cConnIdx] == 0:
 					t = pState.stateStageStarts[pConnIdx] + pStage.startup
+				else:
+					t = pState.ends[cConnIdx]
+				# else:
+					# t = pState.stateStageStarts[pConnIdx] + pStage.startup
 			stageStart = pState.stateStageStarts[pConnIdx]
-				# t = max(pState.ends[cConnIdx], pState.stateStageStarts[pConnIdx])
-				# print '   JJJ1: pState.ends[{}]={} pState.stateStageStarts[{}]={}'.format(
-				# 	cConnIdx,
-				# 	pState.ends[cConnIdx], pConnIdx, pState.stateStageStarts[pConnIdx])
 		else:
 			if firstPhase:
 				t = max(0, pStage.min - elapse) + pStage.clearance
 			else:
 				jobEnd = 0
+				# get max jobEnd in case siblings are in the same stage
 				for pcIdx in pState.parentStates.keys():
-					if pState.stateStages[pcIdx] == stage and pState.ends[pcIdx] > jobEnd:
+					if pState.values[pcIdx] != -1 and pState.stateStages[pcIdx] == pStage and \
+						pState.ends[pcIdx] > jobEnd:
 						jobEnd = pState.ends[pcIdx]
 				t = max(jobEnd, pState.stateStageStarts[pConnIdx] + pStage.min) + pStage.clearance
 			stage = pStage.nextStage
-			while stage.isSkipable():
+			while stage.isSkipable():  # probably unnecessary
 				stage = stage.nextStage
 			while not cConn in stage.conns:
 				t += stage.min + stage.clearance
-				# Joe: the following code if-check should be activated
-				# if not stage.isSkipable():
-				# 	t +=  stage.min + stage.clearance
 				stage = stage.nextStage
 				while stage.isSkipable():
 					stage = stage.nextStage

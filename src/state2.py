@@ -38,22 +38,22 @@ class State(object):
 	def totalVal(self):
 		return sum(self.stateList)
 
-	def getMinVal(self):
-		result = False
-		v = sys.maxint
-		i = 0
-		for idx in ranges(len(self.values)):
-			val = self.values[idx]
-			if val < 0:
-				continue
-			if val <= v:
-				if val < v:
-					result = True
-				else:
-					result = False
-				v = val
-				i = idx 
-		return result, v, i
+	# def getMinVal(self):
+	# 	result = False
+	# 	v = sys.maxint
+	# 	i = 0
+	# 	for idx in ranges(len(self.values)):
+	# 		val = self.values[idx]
+	# 		if val < 0:
+	# 			continue
+	# 		if val <= v:
+	# 			if val < v:
+	# 				result = True
+	# 			else:
+	# 				result = False
+	# 			v = val
+	# 			i = idx 
+	# 	return result, v, i
 
 
 	def addParentState(self, connIdx, pState):
@@ -61,21 +61,6 @@ class State(object):
 			self.parentStates[connIdx] = pState
 			pState.childStates[connIdx] = self
 
-	# def removeLinks(self, connIdx, linkSelf = False):
-	# 	removeList = []
-	# 	if linkSelf:
-	# 		removeList.append(connIdx)
-	# 	else:
-	# 		for idx, state in self.childStates.iteritems():
-	# 			if not idx == connIdx:
-	# 				removeList.append(idx)
-	# 	for idx in removeList:
-	# 		state = self.childStates[idx]
-	# 		# important:  void child state's value, so it won't be used grandchild states.
-	# 		state.values[idx] = -1
-	# 		print '      prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
-	# 		del self.childStates[idx]
-	# 		del state.parentStates[idx]
 
 	# key function in dp
 	# update vals of 'this' state according to parent states
@@ -84,34 +69,49 @@ class State(object):
 	def updateVals(self, elapse, curConnIdx, connObjList):
 		total_links = 0
 		for connIdx, pState in self.parentStates.iteritems():
+			connection = connObjList[connIdx]
+			jobIdx = self.stateList[connIdx] - 1
+			newJob = connection.jobs[jobIdx]
 			# special case for init state (e.g. [0,0,0])
 			if sum(pState.stateList) == 0:
 				curConnection = connObjList[curConnIdx]
-				connection = connObjList[connIdx]
 				permitT, stage, stageStart = curConnection.getPermitTime1(elapse,pState,
 					0,connIdx, connection, True)
-				# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
-				# 	self.stateList, permitT, pState.stateStages[connIdx].id, stage.id)
-				jobIdx = self.stateList[connIdx] - 1
-				newJob = connection.jobs[jobIdx]
+				# print '   JOE - state:{}->{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
+				# 	self.stateList, permitT, stageStart, pState.stateStages[connIdx].id, stage.id)
+				# jobIdx = self.stateList[connIdx] - 1
+				# newJob = connection.jobs[jobIdx]
 				delay, end = newJob.calcDelay(permitT)
+
+				# max-green heuristic
+				if connIdx == curConnIdx:
+					if end > stageStart + stage.max - elapse:
+						print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+							pState.stateList,connIdx,self.stateList,stage.id,end,
+							stageStart,stage.max)
+						total_links += 1
+						continue
+				else:
+					if end > stageStart + stage.max:
+						print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+							pState.stateList,connIdx,self.stateList,stage.id,end,
+							stageStart,stage.max)
+						total_links += 1
+						continue
+
 				self.stateStages[connIdx] = stage
 				self.stateStageStarts[connIdx] = stageStart
 				self.jobs[connIdx] = newJob
 				self.ends[connIdx] = end
 				self.values[connIdx] = delay
-				self.schedules[connIdx] = list(pState.schedules[connIdx])
+				# self.schedules[connIdx] = list(pState.schedules[connIdx])
 				self.schedules[connIdx].append(connIdx)
 				total_links += 1
 			# normal case
 			else:
-				connection = connObjList[connIdx]
-				jobIdx = self.stateList[connIdx] - 1
-				newJob = connection.jobs[jobIdx]
-				minVal = sys.maxint
+ 				minVal = sys.maxint
 				minIdx = sys.maxint
 				minEnd = 0
-				minPermitT = 0
 				minStage = None
 				minJob = None
 				minStageStart = 0
@@ -125,14 +125,19 @@ class State(object):
 						# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 						# 	self.stateList, permitT, pState.stateStages[cIdx].id, stage.id)
 						delay, end = newJob.calcDelay(permitT)
+
 						# max-green heuristic
 						if end > stageStart + stage.max:
+							print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+								pState.stateList,connIdx,self.stateList,stage.id,end,
+								stageStart,stage.max)
+							total_links += 1
 							continue
+
 						if (pState.values[cIdx] + delay) < minVal:
 							minVal = pState.values[cIdx] + delay
 							minIdx = cIdx
 							minEnd = end
-							minPermitT = permitT
 							minStage = stage
 							minJob = newJob
 							minStageStart = stageStart
@@ -147,13 +152,13 @@ class State(object):
 					self.schedules[connIdx].append(connIdx)
 		return total_links
 
-	def genExploreSeq(self,curConnIdx):
-		orig = range(len(self.stateList))
-		idx = orig.index(curConnIdx)
-		retvl = orig[idx:]
-		for i in range(idx):
-			retvl.append(i)
-		return retvl
+	# def genExploreSeq(self,curConnIdx):
+	# 	orig = range(len(self.stateList))
+	# 	idx = orig.index(curConnIdx)
+	# 	retvl = orig[idx:]
+	# 	for i in range(idx):
+	# 		retvl.append(i)
+	# 	return retvl
 
 
 
