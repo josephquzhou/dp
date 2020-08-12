@@ -91,11 +91,11 @@ class State(object):
 			# pUnit.schedule = list(pState.pUnits[connIdx].schedule)
 			pUnit.schedule.append(connIdx)
 			if end < stage.min - elapse:
-				pUnit.lock = True
+				pState.pUnit[connIdx].lock = True
 			# if curConnIdx == connIdx and end < stage.min - elapse:
-				print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
-					pState.stateList,connIdx,self.stateList,end,
-					pUnit.stageStart,stage.min)
+				# print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
+					# pState.stateList,connIdx,self.stateList,end,
+					# pUnit.stageStart,stage.min)
 				# pruneAllSibs = True
 			# elif curConnIdx == connIdx and end > pUnit.stageStart + stage.max - elapse:
 			if connIdx == curConnIdx:
@@ -150,9 +150,9 @@ class State(object):
 					nLinks += 1
 					continue
 				if connIdx == cIdx and end < stageStart + stage.min:
-					print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
-						pState.stateList,connIdx,self.stateList,stage.id, end,
-						ppUnit.stageStart,stage.min)
+					# print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
+						# pState.stateList,connIdx,self.stateList,stage.id, end,
+						# ppUnit.stageStart,stage.min)
 					ppUnit.lock = True
 				if (ppUnit.value + delay) < minVal:
 					minVal = ppUnit.value + delay

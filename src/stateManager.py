@@ -9,19 +9,17 @@ class StateManager():
 		self.elapse = elapse
 		self.curConnIdx = 0
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
-		# connOjbs: parameter passed to state.updateVals to calc phase-switch time
+		# self.conns = conns	# {connIdx: connObj}
 		self.connOjbs = []	# pass as a parameter to state.updateVals to calc phase-switch time
-		for conn in sorted(conns):
-			self.numJob.append(len(conns[conn].jobs))
-			self.connOjbs.append(conns[conn])
-			if conn == curConn:
+		for connIdx in sorted(conns):
+			self.numJob.append(len(conns[connIdx].jobs))
+			self.connOjbs.append(conns[connIdx])
+			if connIdx == curConn:
 				self.curConnIdx = len(self.connOjbs) - 1
 		self.nJobs = sum(self.numJob)	# total num of jobs
 		self.nRoutes = len(self.numJob)	# total num of routes (conns/phases/stages)
 		self.jobIdx = 0
 		self.stateIdx = 0
-		self.pruneOn = True
-		# self.pruneOn = False
 		print 'numJob: ', self.numJob
 		self.initStates(curStage)
 
@@ -32,6 +30,7 @@ class StateManager():
 		# Joe: create all PUnits. however I believe we only need one
 		# try to figure it out later
 		for i in range(self.nRoutes):
+			# if curStage.
 			initState.pUnits[i] = State.ParentUnit(i,None,curStage)
 		# initState.stateStages = [curStage]*self.nRoutes
 		self.newStates.append(initState)
@@ -119,18 +118,18 @@ class StateManager():
 		return total_states, total_links	
 
 
-	def exploreNewStatesOld(self):
-		total_states = 0
-		total_links = 0
-		for state in self.newStates:
-			if sum(state.stateList) == 0:
-				continue
-			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
-			total_states += 1
-			total_links += nLinks
-			self.printState(state)
-		self.newStates = []
-		return total_states, total_links
+	# def exploreNewStatesOld(self):
+	# 	total_states = 0
+	# 	total_links = 0
+	# 	for state in self.newStates:
+	# 		if sum(state.stateList) == 0:
+	# 			continue
+	# 		nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
+	# 		total_states += 1
+	# 		total_links += nLinks
+	# 		self.printState(state)
+	# 	self.newStates = []
+	# 	return total_states, total_links
 
 	def printState(self, state):
 		retval = 'state: '+str(state.totalVal())+' '+str(state)

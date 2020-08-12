@@ -61,7 +61,7 @@ class DyProg():
 				self.conns[idx] = connection
 		# debug print
 		for k in self.conns.keys():
-			print self.conns[k].toString()
+			print 'idx:',k, self.conns[k].toString()
 
 	def run(self, old=False):
 		total_states = 0
