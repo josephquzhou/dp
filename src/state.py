@@ -5,13 +5,13 @@ import random
 random.seed(30)
 
 class ParentUnit():
-	def __init__(self, connIdx, pState, stage = None):
-		self.connIdx = connIdx
+	def __init__(self, pState, stage=None, connection=None, job=None):
 		self.pState = pState
 		self.stage = stage
+		self.connection = connection
+		self.job = job
 
 		self.stageStart = 0
-		self.job = None
 		self.end = 0
 		self.value = -1
 		self.schedule = []
@@ -45,9 +45,9 @@ class State(object):
 	def totalVal(self):
 		return sum(self.stateList)
 
-	def addParentState(self, connIdx, pState):
+	def addParentState(self, connIdx, pState, connection=None,job=None):
 		if not connIdx in self.pUnits.keys():
-			self.pUnits[connIdx] = ParentUnit(connIdx, pState)
+			self.pUnits[connIdx] = ParentUnit(pState,None,connection,job)
 			pState.childStates[connIdx] = self
 
 	# def removePUnit(self, connIdx, linkSelf = False):
@@ -65,27 +65,25 @@ class State(object):
 			del state.pUnits[idx]
 			del self.childStates[idx]
 
-	def updateVal(self, elapse, curConnIdx, connObjList, connIdx, pState):
+	def updateVal(self, elapse, curConnIdx, connIdx, pState):
 		pruneSelf = False
 		# pruneYoungSibs = False
-		connection = connObjList[connIdx]
-		jobIdx = self.stateList[connIdx] - 1
-		newJob = connection.jobs[jobIdx]
+		connection = self.pUnits[connIdx].connection
+		newJob = self.pUnits[connIdx].job 
 		nLinks = 0
 		# special case for init state (e.g. [0,0,0])
 		if sum(pState.stateList) == 0:
-			pConnection = connObjList[curConnIdx]
+			pConnection = pState.pUnits[curConnIdx].connection
 			permitT, stage, stageStart = pConnection.getPermitTime(elapse, pState,
-				0, connIdx, connection, True)
+				pConnection.idx, connIdx, connection, True)
+			# permitT, stage, stageStart = pConnection.getPermitTime(elapse, pState,
+			# 	0, connIdx, connection, True)
 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 			# 	self.stateList, permitT, pState.stateStages[curConnIdx].id, stage.id)
 			delay, end = newJob.calcDelay(permitT)
 			pUnit = self.pUnits[connIdx]
 			pUnit.stage = stage
 			pUnit.stageStart = stageStart
-			# if stage != pState.pUnits[0].stage:
-			# 	pUnit.stageStart = permitT
-			pUnit.job = newJob
 			pUnit.end = end
 			pUnit.value = delay
 			# pUnit.schedule = list(pState.pUnits[connIdx].schedule)
@@ -113,7 +111,7 @@ class State(object):
 			# elif end > pUnit.stageStart + stage.max - elapse:
 				# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 				# 	pState.stateList,connIdx,self.stateList,stage.id,end,
-				# 	pState.pUnits[cIdx].stageStart,stage.max)
+				# 	pState.pUnits[ pcIdx].stageStart,stage.max)
 				# pruneSelf = True
 			# elif curConnIdx != connIdx and end < stage.min - elapse:
 			# 	print '   stage-seq - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
@@ -129,56 +127,56 @@ class State(object):
 			minEnd = 0
 			minPermitT = 0
 			minStage = None
-			minJob = None
 			minStageStart = 0
-			for cIdx in pState.pUnits.keys(): 
-				ppUnit = pState.pUnits[cIdx]
+			for  pcIdx in pState.pUnits.keys(): 
+				ppUnit = pState.pUnits[ pcIdx]
 				if ppUnit.lock:
 					continue
-				parentConn = connObjList[cIdx]
+				parentConn = ppUnit.connection
 				parentStage = ppUnit.stage
-				permitT, stage, stageStart = parentConn.getPermitTime(0, pState, cIdx, connIdx,
+				permitT, stage, stageStart = parentConn.getPermitTime(0, pState,  pcIdx, connIdx,
 					connection)
 				delay, end = newJob.calcDelay(permitT)
+
 				# max-green heuristic
 				if end > stageStart + stage.max:
-				# if connIdx == cIdx and end > stageStart + stage.max:
-				# if connIdx == cIdx and end > pState.pUnits[cIdx].stageStart + stage.max:
 					# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 					# 	pState.stateList,connIdx,self.stateList,stage.id,end,
-					# 	pState.pUnits[cIdx].stageStart,stage.max)
+					# 	pState.pUnits[ pcIdx].stageStart,stage.max)
 					nLinks += 1
 					continue
-				if connIdx == cIdx and end < stageStart + stage.min:
+
+				# if end < stageStart + stage.min:
+				if connIdx ==  pcIdx and end < stageStart + stage.min:
 					# print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
 						# pState.stateList,connIdx,self.stateList,stage.id, end,
 						# ppUnit.stageStart,stage.min)
 					ppUnit.lock = True
+
 				if (ppUnit.value + delay) < minVal:
 					minVal = ppUnit.value + delay
-					minIdx = cIdx
+					minIdx =  pcIdx
 					minEnd = end
 					minPermitT = permitT
 					minStage = stage
-					minJob = newJob
 					minStageStart = stageStart
 				nLinks += 1
 				# min-green heuristic
-				# if connIdx == cIdx and end < stageStart + stage.min:
+				# if connIdx ==  pcIdx and end < stageStart + stage.min:
 				# 	pruneAllSibs = True
 				# 	break
 
-				# if connIdx == cIdx and end < stageStart + stage.min:
-				# # if connIdx == cIdx and end < pState.pUnits[cIdx].stageStart + stage.min:
+				# if connIdx ==  pcIdx and end < stageStart + stage.min:
+				# # if connIdx ==  pcIdx and end < pState.pUnits[ pcIdx].stageStart + stage.min:
 				# 	# print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
 				# 	# 	pState.stateList,connIdx,self.stateList,stage.id, end,
-				# 	# 	pState.pUnits[cIdx].stageStart,stage.min)
+				# 	# 	pState.pUnits[ pcIdx].stageStart,stage.min)
 				# 	pruneAllSibs = True
 				# 	break
-				# elif connIdx != cIdx and end < pState.pUnits[cIdx].stageStart + stage.min:
+				# elif connIdx !=  pcIdx and end < pState.pUnits[ pcIdx].stageStart + stage.min:
 				# 	print '   stage-seq - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
 				# 		pState.stateList,connIdx,self.stateList,stage.id, end,
-				# 		pState.pUnits[cIdx].stageStart,stage.min)
+				# 		pState.pUnits[ pcIdx].stageStart,stage.min)
 				# 	pruneYoungSibs = True
 				# 	break
 
@@ -186,7 +184,6 @@ class State(object):
 				pUnit = self.pUnits[connIdx]
 				pUnit.stage = minStage
 				pUnit.stageStart = minStageStart
-				pUnit.job = minJob
 				pUnit.end = minEnd
 				pUnit.value = minVal
 				pUnit.schedule = list(pState.pUnits[minIdx].schedule)

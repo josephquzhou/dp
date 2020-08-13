@@ -3,21 +3,18 @@ import state as State
 # import copy
 
 class StateManager():
-	def __init__(self,elapse,curConn,curStage, conns):
+	def __init__(self,elapse,curConnIdx,curStage, conns):
 		self.newStates = []
 		self.states = []
 		self.elapse = elapse
-		self.curConnIdx = 0
-		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
-		# self.conns = conns	# {connIdx: connObj}
-		self.connOjbs = []	# pass as a parameter to state.updateVals to calc phase-switch time
+		self.curConnIdx = curConnIdx
+		self.conns = conns
+		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3]), no zero in this list
+		self.connList = []	# [connObj1, connObj2, ...] with numJob, it's used to gen newState
 		for connIdx in sorted(conns):
 			self.numJob.append(len(conns[connIdx].jobs))
-			self.connOjbs.append(conns[connIdx])
-			if connIdx == curConn:
-				self.curConnIdx = len(self.connOjbs) - 1
+			self.connList.append(conns[connIdx])
 		self.nJobs = sum(self.numJob)	# total num of jobs
-		self.nRoutes = len(self.numJob)	# total num of routes (conns/phases/stages)
 		self.jobIdx = 0
 		self.stateIdx = 0
 		print 'numJob: ', self.numJob
@@ -26,13 +23,11 @@ class StateManager():
 	def initStates(self, curStage):
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
-		initState = State.State([0]*self.nRoutes)
-		# Joe: create all PUnits. however I believe we only need one
-		# try to figure it out later
-		for i in range(self.nRoutes):
-			# if curStage.
-			initState.pUnits[i] = State.ParentUnit(i,None,curStage)
-		# initState.stateStages = [curStage]*self.nRoutes
+		initState = State.State([0]*len(self.numJob))
+		# create pUnits of initState for connections in curStage
+		for connection in self.conns.values():
+			if connection in curStage.conns:
+				initState.pUnits[connection.idx] = State.ParentUnit(None,curStage,connection,None)
 		self.newStates.append(initState)
 		self.states.append(initState)
 		self.jobIdx = 0
@@ -54,20 +49,24 @@ class StateManager():
 		endIdx = len(self.states)
 		for sIdx in range(startIdx,endIdx):
 			parentState = self.states[sIdx]
-			for j in range(self.nRoutes):
+			for j in range(len(self.numJob)):
 				# create a newstate from parentstate
 				newState = State.State(list(parentState.stateList))
 				if newState.getVal(j) == self.numJob[j]:
 					continue
 				newState.addVal(j, 1)	#modify newState
+
+				connection = self.connList[j]
+				jobIdx = newState.getVal(j) - 1 
+				job = connection.jobs[jobIdx]
 				try:
 					idx = self.newStates.index(newState)
 				except ValueError:
-					newState.addParentState(j,parentState)
+					newState.addParentState(connection.idx,parentState,connection,job)
 					self.states.append(newState)
 					self.newStates.append(newState)
 				else:
-					self.newStates[idx].addParentState(j,parentState)
+					self.newStates[idx].addParentState(connection.idx,parentState,connection,job)
 
 				# if not newState in self.newStates:
 				# 	newState.addParentState(j,parentState)
@@ -95,7 +94,7 @@ class StateManager():
 						if pState == None:
 							continue
 						pruneSelf, numLinks = state.updateVal(
-							self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
+							self.elapse, self.curConnIdx, connIdx, pState)
 						if pruneSelf:
 							removeList.append([pState, connIdx])
 							# pState.removeLinks(connIdx, True)
@@ -117,20 +116,6 @@ class StateManager():
 					self.states.remove(state)
 		return total_states, total_links	
 
-
-	# def exploreNewStatesOld(self):
-	# 	total_states = 0
-	# 	total_links = 0
-	# 	for state in self.newStates:
-	# 		if sum(state.stateList) == 0:
-	# 			continue
-	# 		nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
-	# 		total_states += 1
-	# 		total_links += nLinks
-	# 		self.printState(state)
-	# 	self.newStates = []
-	# 	return total_states, total_links
-
 	def printState(self, state):
 		retval = 'state: '+str(state.totalVal())+' '+str(state)
 		if len(state.pUnits) > 0:
@@ -142,18 +127,17 @@ class StateManager():
 		ends = []
 		stages = []
 		jobs = []
-		for i in range(len(state.stateList)):
-			if i in state.pUnits.keys():
-				pUnit = state.pUnits[i]
-				sched.append(pUnit.schedule)
-				vals.append(pUnit.value)
-				ends.append(pUnit.end)
-				if pUnit.job:
-					jobs.append(pUnit.job.id)
-					stages.append(pUnit.stage.id)
-				else:
-					jobs.append(-1)
-					stages.append(-1)
+		for connIdx in sorted(state.pUnits):
+			pUnit = state.pUnits[connIdx]
+			sched.append(pUnit.schedule)
+			vals.append(pUnit.value)
+			ends.append(pUnit.end)
+			if pUnit.job:
+				jobs.append(pUnit.job.id)
+				stages.append(pUnit.stage.id)
+			else:
+				jobs.append(-1)
+				stages.append(-1)
 		retval += ' sched:'+str(sched)
 		retval += ' vals:'+str(vals)
 		retval += ' ends:'+str(ends)
@@ -161,7 +145,3 @@ class StateManager():
 		retval += ' jobs:'+str(jobs)
 		print retval
 
-	# def printStates(self):
-	# 	for state in self.states:
-	# 		self.printState(state)
-	# 	print 'total states: ', len(self.states)

@@ -16,37 +16,23 @@ class Connection():
 	def getStage(self, id):
 		return self.stages[id]
 
-	# def phaseSwitchTime(self, prevConnIdx):
-	# 	# print 'connection - idx:{} to nexIdx:{}'.format(self.idx, nextConnIdx)
-	# 	t = 0
-	# 	if not self.idx == prevConnIdx:
-	# 		t += 50
-	# 	else:
-	# 		return t
-	# 	prev = self.prev
-	# 	# find prevConn andadd50 along the way 
-	# 	while not prev.idx == prevConnIdx:
-	# 		t += 50
-	# 		prev = prev.prev
-	# 	return t
-
-	def getPermitTime(self, elapse, pState, pConnIdx, cConnIdx, cConn, firstPhase=False):
+	def getPermitTime(self, elapse, pState, pConnIdx, connIdx, conn, firstPhase=False):
 		pUnit = pState.pUnits[pConnIdx]
 		pConnEnd = pUnit.end
 		pStage = pUnit.stage
 		stage = pStage
-		if cConn in pStage.conns:
+		if conn in pStage.conns:
 			if firstPhase:
 				t = 0
-			# elif cConnIdx == pConnIdx:
+			# elif connIdx == pConnIdx:
 			# 	t = pState.ends[pConnIdx]
 
-			elif cConnIdx == pConnIdx:
+			elif connIdx == pConnIdx:
 				t = pUnit.end
 			else:
 				# different conns belong to the same stage
-				if cConnIdx in pState.pUnits.keys():
-					t = pState.pUnits[cConnIdx].end
+				if connIdx in pState.pUnits.keys():
+					t = pState.pUnits[connIdx].end
 				else:
 					t = pUnit.stageStart + pStage.startup
 			stageStart = pUnit.stageStart
@@ -62,7 +48,7 @@ class Connection():
 			stage = pStage.nextStage
 			while stage.isSkipable():
 				stage = stage.nextStage
-			while not cConn in stage.conns:
+			while not conn in stage.conns:
 				t += stage.min + stage.clearance
 				# Joe: the following code if-check should be activated
 				# if not stage.isSkipable():
@@ -74,25 +60,25 @@ class Connection():
 			t += stage.startup
 		return t, stage, stageStart
 
-	def getPermitTime1(self, elapse, pState, pConnIdx, cConnIdx, cConn, firstPhase=False):
-		# pConnEnd = pState.ends[pConnIdx]
-		pStage = pState.stateStages[pConnIdx]
+	def getPermitTime1(self, elapse, pState, pCIdx, cIdx, conn, firstPhase=False):
+		# pConnEnd = pState.ends[pCIdx]
+		pStage = pState.stateStages[pCIdx]
 		stage = pStage # as return val
 		# same stage
-		if cConn in pStage.conns:
+		if conn in pStage.conns:
 			if firstPhase:
 				t = 0
-			elif cConnIdx == pConnIdx:
-				t = pState.ends[pConnIdx]
+			elif cIdx == pCIdx:
+				t = pState.ends[pCIdx]
 			else:
 				# different conns belong to the same stage
-				if pState.ends[cConnIdx] == 0:
-					t = pState.stateStageStarts[pConnIdx] + pStage.startup
+				if pState.ends[cIdx] == 0:
+					t = pState.stateStageStarts[pCIdx] + pStage.startup
 				else:
-					t = pState.ends[cConnIdx]
+					t = pState.ends[cIdx]
 				# else:
-					# t = pState.stateStageStarts[pConnIdx] + pStage.startup
-			stageStart = pState.stateStageStarts[pConnIdx]
+					# t = pState.stateStageStarts[pCIdx] + pStage.startup
+			stageStart = pState.stateStageStarts[pCIdx]
 		else:
 			if firstPhase:
 				t = max(0, pStage.min - elapse) + pStage.clearance
@@ -103,11 +89,11 @@ class Connection():
 					if pState.values[pcIdx] != -1 and pState.stateStages[pcIdx] == pStage and \
 						pState.ends[pcIdx] > jobEnd:
 						jobEnd = pState.ends[pcIdx]
-				t = max(jobEnd, pState.stateStageStarts[pConnIdx] + pStage.min) + pStage.clearance
+				t = max(jobEnd, pState.stateStageStarts[pCIdx] + pStage.min) + pStage.clearance
 			stage = pStage.nextStage
 			while stage.isSkipable():  # probably unnecessary
 				stage = stage.nextStage
-			while not cConn in stage.conns:
+			while not conn in stage.conns:
 				t += stage.min + stage.clearance
 				stage = stage.nextStage
 				while stage.isSkipable():
