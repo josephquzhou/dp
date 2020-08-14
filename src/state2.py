@@ -128,9 +128,9 @@ class State(object):
 
 						# max-green heuristic
 						if end > stageStart + stage.max:
-							print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-								pState.stateList,connIdx,self.stateList,stage.id,end,
-								stageStart,stage.max)
+							# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+							# 	pState.stateList,connIdx,self.stateList,stage.id,end,
+							# 	stageStart,stage.max)
 							total_links += 1
 							continue
 
@@ -142,7 +142,7 @@ class State(object):
 							minJob = newJob
 							minStageStart = stageStart
 						total_links += 1
-				if minVal != sys.maxint:
+				if minVal < sys.maxint:
 					self.stateStages[connIdx] = minStage
 					self.stateStageStarts[connIdx] = minStageStart
 					self.jobs[connIdx] = minJob

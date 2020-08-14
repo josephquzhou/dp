@@ -24,9 +24,6 @@ class Connection():
 		if conn in pStage.conns:
 			if firstPhase:
 				t = 0
-			# elif connIdx == pConnIdx:
-			# 	t = pState.ends[pConnIdx]
-
 			elif connIdx == pConnIdx:
 				t = pUnit.end
 			else:

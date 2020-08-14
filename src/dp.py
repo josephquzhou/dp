@@ -108,7 +108,8 @@ class DyProg():
 			if val < minVal:
 				minVal = val
 				idx = k
-		print '\nbest_schedule:{} best_val:{}'.format(finalState.pUnits[idx].schedule, minVal)
+		print '\nbest_schedule:{} best_schedule2:{} best_val:{}'.format(
+			finalState.pUnits[idx].schedule, finalState.pUnits[idx].schedule2, minVal)
 
 		sched = list(reversed(finalState.pUnits[idx].schedule))
 		state = finalState
@@ -121,7 +122,7 @@ class DyProg():
 			jobDur = job.end - job.start
 			jobStart = jobEnd - jobDur
 			job.setSchedule(jobStart, jobEnd,  state.pUnits[cIdx].stage.id) #.stateStages[cIdx].id)
-			print '{} - (conn={},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
+			print '{} - (conn={:2d},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
 				sum(state.stateList), cIdx,
 				state.pUnits[cIdx].stage.id,
 				state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.pUnits[cIdx].value)

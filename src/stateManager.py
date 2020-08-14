@@ -108,11 +108,11 @@ class StateManager():
 					total_states += 1
 					for pState, connIdx in removeList:
 						pState.removeLinks(connIdx, True)
-					self.printState(state)
+					# self.printState(state)
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.pUnits) == 0:
-					print '   prune ... {}'.format(state.stateList)
+					# print '   prune ... {}'.format(state.stateList)
 					self.states.remove(state)
 		return total_states, total_links	
 
@@ -120,9 +120,10 @@ class StateManager():
 		retval = 'state: '+str(state.totalVal())+' '+str(state)
 		if len(state.pUnits) > 0:
 			retval += " parent_states:"
-			for connIdx in state.pUnits.keys():
+			for connIdx in sorted(state.pUnits.keys()):
 				retval += ' {'+ str(connIdx) + ': ' + str(state.pUnits[connIdx].pState)+'}'
 		sched = []
+		sched2 = []
 		vals = []
 		ends = []
 		stages = []
@@ -130,6 +131,7 @@ class StateManager():
 		for connIdx in sorted(state.pUnits):
 			pUnit = state.pUnits[connIdx]
 			sched.append(pUnit.schedule)
+			sched2.append(pUnit.schedule2)
 			vals.append(pUnit.value)
 			ends.append(pUnit.end)
 			if pUnit.job:
@@ -139,6 +141,7 @@ class StateManager():
 				jobs.append(-1)
 				stages.append(-1)
 		retval += ' sched:'+str(sched)
+		retval += ' sched2:'+str(sched2)
 		retval += ' vals:'+str(vals)
 		retval += ' ends:'+str(ends)
 		retval += ' stages:'+str(stages)

@@ -127,7 +127,7 @@ class StateManager():
 			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
 			total_states += 1
 			total_links += nLinks
-			self.printState(state)
+			# self.printState(state)
 		self.newStates = []
 		return total_states, total_links
 
