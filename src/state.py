@@ -110,7 +110,7 @@ class State(object):
 			pUnit.schedule2.append(stage.id)
 			# if end < stage.min - elapse:
 			# 	pState.pUnit[stageId].lock = True
-			
+
 			# if curConnIdx == stageId and end < stage.min - elapse:
 				# print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
 					# pState.stateList,stageId,self.stateList,end,
@@ -160,13 +160,15 @@ class State(object):
 				permitT, stage, stageStart = parentStage.getPermitTime(0, pState, pcIdx, 
 					stageId,connection.idx,
 					connection)
+				print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
+					pcIdx, self.stateList, permitT, stageStart, parentStage.id, stage.id)
 				delay, end = newJob.calcDelay(permitT)
 
 				# max-green heuristic
 				if end > stageStart + stage.max:
-					# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-					# 	pState.stateList,stageId,self.stateList,stage.id,end,
-					# 	pState.pUnits[ pcIdx].stageStart,stage.max)
+					print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+						pState.stateList,stageId,self.stateList,stage.id,end,
+						stageStart,stage.max)
 					nLinks += 1
 					continue
 

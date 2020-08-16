@@ -64,14 +64,15 @@ class Connection():
 
 	def getPermitTime1(self, elapse, pState, pCIdx, cIdx, conn, firstPhase=False):
 		# pConnEnd = pState.ends[pCIdx]
+		print '    JJJJJ: pCIdx:{} cIdx:{} pState.ends:{}'.format(pCIdx,cIdx,pState.ends)
 		pStage = pState.stateStages[pCIdx]
 		stage = pStage # as return val
 		# same stage
 		if conn in pStage.conns:
 			if firstPhase:
 				t = 0
-			elif cIdx == pCIdx:
-				t = pState.ends[pCIdx]
+			# elif cIdx == pCIdx:
+			# 	t = pState.ends[pCIdx]
 			else:
 				# different conns belong to the same stage
 				if pState.ends[cIdx] == 0:

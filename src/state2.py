@@ -122,15 +122,15 @@ class State(object):
 						parentStage = pState.stateStages[cIdx]
 						permitT, stage, stageStart = parentConn.getPermitTime1(0, pState, cIdx, connIdx,
 							connection)
-						# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
-						# 	self.stateList, permitT, pState.stateStages[cIdx].id, stage.id)
+						print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
+							cIdx, self.stateList, permitT, stageStart, pState.stateStages[cIdx].id, stage.id)
 						delay, end = newJob.calcDelay(permitT)
 
 						# max-green heuristic
 						if end > stageStart + stage.max:
-							# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-							# 	pState.stateList,connIdx,self.stateList,stage.id,end,
-							# 	stageStart,stage.max)
+							print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+								pState.stateList,connIdx,self.stateList,stage.id,end,
+								stageStart,stage.max)
 							total_links += 1
 							continue
 
