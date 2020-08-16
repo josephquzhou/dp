@@ -13,6 +13,66 @@ class Stage():
 		self.skippable = skip
 		self.clearance = setup
 		self.nextStage = None
+		self.jobs = []
+		# self.initJobs()
+
+	def initJobs(self):
+		for conn in self.conns:
+			for job in conn.jobs:
+				self.jobs.append(job)
+		self.jobs.sort(key=lambda x: x.start)
+		#debug
+		print self.printJobs()
+
+	def getPermitTime(self, elapse, pState, pStageId, stageId, connIdx, conn, firstPhase=False):
+		pUnit = pState.pUnits[pStageId]
+		pStage = pUnit.stage
+		stage = pStage
+		if stageId == pStageId:
+		# if conn in pStage.conns:
+			if firstPhase:
+				t = 0
+			# elif connIdx == pConnIdx:
+			# 	t = pUnit.ends[pConnIdx]
+			else:
+				# different conns belong to the same stage
+				# if connIdx in pState.pUnits.keys():
+				# 	t = pState.pUnits[stageId].end
+				# else:
+				# 	t = pUnit.stageStart + pStage.startup
+				if pUnit.ends[connIdx] == 0:
+					t = pUnit.stageStart + pStage.startup
+				else:
+					t = pUnit.ends[connIdx]
+
+			stageStart = pUnit.stageStart
+		else:
+			if firstPhase:
+				t = max(0, pStage.min - elapse) + pStage.clearance
+			else:
+				jobEnd = 0
+				for end in pUnit.ends.values():
+					if end > jobEnd:
+						jobEnd = end
+				# for pcIdx in pState.pUnits.keys():
+				# 	if pState.pUnits[pcIdx].stage == pStage and pState.pUnits[pcIdx].end > jobEnd:
+				# 		jobEnd = pState.pUnits[pcIdx].end
+				t = max(jobEnd, pUnit.stageStart + pStage.min) + pStage.clearance
+			stage = pStage.nextStage
+			while stage.isSkipable():
+				stage = stage.nextStage
+			while not conn in stage.conns:
+				t += stage.min + stage.clearance
+				# Joe: the following code if-check should be activated
+				# if not stage.isSkipable():
+				# 	t +=  stage.min + stage.clearance
+				stage = stage.nextStage
+				while stage.isSkipable():
+					stage = stage.nextStage
+			stageStart = t
+			t += stage.startup
+		# print 't:{} stage:{} stageStart:{}'.format(t,stage.id,stageStart)
+		return t, stage, stageStart
 
 	def setNextStage(self, next):
 		self.nextStage = next
@@ -20,6 +80,12 @@ class Stage():
 	def isSkipable(self):
 		return self.skippable
 
+	def printJobs(self):
+		retval = 'stage:{}'.format(self.id)
+		for job in self.jobs:
+			retval += ' (job: {}, st:{}, conn:{})'.format(
+				job.id, job.start,job.conn.idx)
+		return retval
 # class BetweenStage():
 # 	def __init__(self, id, fromStage, toStage, clearanceTime):
 # 		self.id = id

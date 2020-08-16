@@ -86,9 +86,9 @@ class State(object):
 				# max-green heuristic
 				if connIdx == curConnIdx:
 					if end > stageStart + stage.max - elapse:
-						print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+						print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{} - elapse:{}'.format(
 							pState.stateList,connIdx,self.stateList,stage.id,end,
-							stageStart,stage.max)
+							stageStart,stage.max,elapse)
 						total_links += 1
 						continue
 				else:

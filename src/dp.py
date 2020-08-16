@@ -25,17 +25,17 @@ class DyProg():
 		self.jobs = dict() 		# {jobIdx: jobObj}
 		# connIdx: 0, 1, 2, ... (change sequence of conns)
 		self.conns = dict()		# {connIdx: connObj}
-
 		self.stageManager = Stage.StageManager(data)
 		self.init()
+
 		self.stateManager = StateManager.StateManager(self.elapse,self.curConn,
 			self.stageManager.stages[self.curStage], self.conns)
 		self.stateManager2 = StateManager2.StateManager(self.elapse,self.curConn,
 			self.stageManager.stages[self.curStage], self.conns)
 		self.solution = []
 
+	# init self.jobs and self.conns
 	def init(self):
-		# init jobs and self.conns
 		# note: only connections with jobs are added to self.conns
 		jobIdx = 0
 		for idx in range(len(self.NumJob)):
@@ -62,6 +62,7 @@ class DyProg():
 		# debug print
 		for k in self.conns.keys():
 			print 'idx:',k, self.conns[k].toString()
+			
 
 	def run(self, old=False):
 		total_states = 0
@@ -111,19 +112,20 @@ class DyProg():
 		print '\nbest_schedule:{} best_schedule2:{} best_val:{}'.format(
 			finalState.pUnits[idx].schedule, finalState.pUnits[idx].schedule2, minVal)
 
-		sched = list(reversed(finalState.pUnits[idx].schedule))
+		sched = list(reversed(finalState.pUnits[idx].schedule2))
 		state = finalState
 		cIdx = idx
 		for cIdx in sched:
 			pState = state.pUnits[cIdx].pState
 			# set scheduled value to jobs
-			job =  state.pUnits[cIdx].job #.jobs[cIdx]
-			jobEnd =  state.pUnits[cIdx].end #.ends[cIdx]
+			job =  state.pUnits[cIdx].job
+			connIdx = job.conn.idx
+			jobEnd =  state.pUnits[cIdx].ends[connIdx]
 			jobDur = job.end - job.start
 			jobStart = jobEnd - jobDur
 			job.setSchedule(jobStart, jobEnd,  state.pUnits[cIdx].stage.id) #.stateStages[cIdx].id)
 			print '{} - (conn={:2d},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
-				sum(state.stateList), cIdx,
+				sum(state.stateList), connIdx,
 				state.pUnits[cIdx].stage.id,
 				state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.pUnits[cIdx].value)
 			state = pState

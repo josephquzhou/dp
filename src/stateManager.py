@@ -3,31 +3,54 @@ import state as State
 # import copy
 
 class StateManager():
-	def __init__(self,elapse,curConnIdx,curStage, conns):
+	def __init__(self,elapse,curConnIdx,curStage,conns):
 		self.newStates = []
 		self.states = []
 		self.elapse = elapse
 		self.curConnIdx = curConnIdx
-		self.conns = conns
+		self.curConn = conns[curConnIdx]
+		self.curStageId = curStage.id
+		# self.conns = conns  # {connIdx: connObj}
+		# for stage-based opt
+		self.stages = {}    # {id, stageObj}
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3]), no zero in this list
-		self.connList = []	# [connObj1, connObj2, ...] with numJob, it's used to gen newState
+		self.stageConnList = []	# [connObj1, connObj2, ...] with numJob, it's used to gen newState
+		self.stageList = []
 		for connIdx in sorted(conns):
-			self.numJob.append(len(conns[connIdx].jobs))
-			self.connList.append(conns[connIdx])
+			conn = conns[connIdx]
+			# self.numJob.append(len(conn.jobs))
+			# self.connList.append(conn)
+			for stage in conn.stages.values():
+				if not stage.skippable and not stage.id in self.stages.keys():
+					self.stages[stage.id] = stage
+					stage.initJobs()
+		for stageId in sorted(self.stages):
+			stage = self.stages[stageId]
+			self.numJob.append(len(stage.jobs))
+			self.stageList.append(stage)
+			stageConns = []
+			for conn in conns.values():
+				if stageId in conn.stages:
+					 stageConns.append(conn)
+			self.stageConnList.append(stageConns)
 		self.nJobs = sum(self.numJob)	# total num of jobs
 		self.jobIdx = 0
 		self.stateIdx = 0
 		print 'numJob: ', self.numJob
-		self.initStates(curStage)
+		self.initStates(self.curConn,curStage)
 
-	def initStates(self, curStage):
+	def initStates(self, curConn, curStage):
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
 		initState = State.State([0]*len(self.numJob))
 		# create pUnits of initState for connections in curStage
-		for connection in self.conns.values():
-			if connection in curStage.conns:
-				initState.pUnits[connection.idx] = State.ParentUnit(None,curStage,connection,None)
+		# for connection in self.conns.values():
+		# 	if connection in curStage.conns:
+		# 		initState.pUnits[connection.idx] = State.ParentUnit(None,curStage,connection,None)
+		idx = self.stageList.index(curStage)
+		initState.pUnits[curStage.id] = State.ParentUnit(
+			None,curStage, self.stageConnList[idx],None)
+
 		self.newStates.append(initState)
 		self.states.append(initState)
 		self.jobIdx = 0
@@ -51,30 +74,32 @@ class StateManager():
 			parentState = self.states[sIdx]
 			for j in range(len(self.numJob)):
 				# create a newstate from parentstate
-				newState = State.State(list(parentState.stateList))
+				newState = State.State(list(parentState.stateList), parentState.jobs.copy())
 				if newState.getVal(j) == self.numJob[j]:
 					continue
 				newState.addVal(j, 1)	#modify newState
 
-				connection = self.connList[j]
+				stage = self.stageList[j]
+				connList = self.stageConnList[j]
 				jobIdx = newState.getVal(j) - 1 
-				job = connection.jobs[jobIdx]
+				job = stage.jobs[jobIdx]
+				# important to stage-base opt
+				if job in newState.jobs:
+					continue
+				# connection = self.connList[j]
+				# jobIdx = newState.getVal(j) - 1 
+				# job = connection.jobs[jobIdx]
 				try:
 					idx = self.newStates.index(newState)
 				except ValueError:
-					newState.addParentState(connection.idx,parentState,connection,job)
+					newState.addParentState(stage,connList,parentState,job)
+					newState.jobs.add(job)
+					# newState.addParentState(connection.idx,parentState,connection,job)
 					self.states.append(newState)
 					self.newStates.append(newState)
 				else:
-					self.newStates[idx].addParentState(connection.idx,parentState,connection,job)
-
-				# if not newState in self.newStates:
-				# 	newState.addParentState(j,parentState)
-				# 	self.states.append(newState)
-				# 	self.newStates.append(newState)
-				# else:
-				# 	idx = self.newStates.index(newState)
-				# 	self.newStates[idx].addParentState(j,parentState)
+					self.newStates[idx].addParentState(stage,connList, parentState,job)
+					# self.newStates[idx].addParentState(connection.idx,parentState,connection,job)
 		self.stateIdx= endIdx
 		self.jobIdx += 1
 
@@ -89,26 +114,26 @@ class StateManager():
 				if len(state.pUnits) > 0:
 					removeList = []
 					# saveList = []
-					for connIdx, pUnit in state.pUnits.iteritems():
+					for stageId, pUnit in state.pUnits.iteritems():
 						pState = pUnit.pState
 						if pState == None:
 							continue
 						pruneSelf, numLinks = state.updateVal(
-							self.elapse, self.curConnIdx, connIdx, pState)
+							self.elapse, self.curConnIdx, self.curStageId, stageId, pState)
 						if pruneSelf:
-							removeList.append([pState, connIdx])
-							# pState.removeLinks(connIdx, True)
+							removeList.append([pState, stageId])
+							# pState.removeLinks(stageId, True)
 						# elif pruneAllSibs:
-							# saveList.append([pState, connIdx])
-							# pState.removeLinks(connIdx, False)
+							# saveList.append([pState, stageId])
+							# pState.removeLinks(stageId, False)
 						# elif pruneYoungSibs:
-						# 	pState.removeYoung(connIdx, False)
+						# 	pState.removeYoung(stageId, False)
 						# raw_input("Press Enter to continue...")
 						total_links += numLinks
 					total_states += 1
-					for pState, connIdx in removeList:
-						pState.removeLinks(connIdx, True)
-					# self.printState(state)
+					for pState, stageId in removeList:
+						pState.removeLinks(stageId, True)
+					self.printState(state)
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.pUnits) == 0:
@@ -133,7 +158,7 @@ class StateManager():
 			sched.append(pUnit.schedule)
 			sched2.append(pUnit.schedule2)
 			vals.append(pUnit.value)
-			ends.append(pUnit.end)
+			ends.append(pUnit.ends[pUnit.job.conn.idx])   #?
 			if pUnit.job:
 				jobs.append(pUnit.job.id)
 				stages.append(pUnit.stage.id)

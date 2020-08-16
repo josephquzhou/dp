@@ -7,7 +7,7 @@ class StateManager():
 		self.newStates = []
 		self.states = []
 		self.elapse = elapse
-		self.curConnIdx = 0
+		self.curConnIdx = -1
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
 		# connOjbs: parameter passed to state.updateVals to calc phase-switch time
 		self.connOjbs = []	# pass as a parameter to state.updateVals to calc phase-switch time
@@ -127,7 +127,7 @@ class StateManager():
 			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
 			total_states += 1
 			total_links += nLinks
-			# self.printState(state)
+			self.printState(state)
 		self.newStates = []
 		return total_states, total_links
 
