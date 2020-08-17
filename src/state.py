@@ -5,7 +5,7 @@ import random
 random.seed(30)
 
 class ParentUnit():
-	def __init__(self, pState, stage=None, connList=[], job=None):
+	def __init__(self, pState, stage=None, stageConnsList=[], job=None):
 		self.pState = pState
 		self.stage = stage
 		self.job = job
@@ -18,13 +18,14 @@ class ParentUnit():
 
 		self.conns = {}		# {connIdx: connObj}
 		self.ends = {}		# {connIdx: end}
-		# print 'stage:{} connList:{}'.format(stage.id, connList)
-		for conn in connList:
+		# print 'stage:{} stageConnsList:{}'.format(stage.id, stageConnsList)
+		for conn in stageConnsList:
 			self.conns[conn.idx] = conn
 			self.ends[conn.idx] = 0
 
 class State(object):
-	def __init__(self,stateList, jobs=set()):
+	def __init__(self,id,stateList,jobs=set()):
+		self.id = id
 		self.stateList = stateList
 		self.jobs = jobs
 
@@ -34,7 +35,8 @@ class State(object):
 	def __eq__(self, other): 
 		if not isinstance(other, State):
 			return False
-		return self.stateList == other.stateList
+		return self.id == other.id
+		# return self.stateList == other.stateList
 
 	def __repr__(self):
 		retvl = str(self.stateList)

@@ -13,20 +13,21 @@ class StateManager():
 		# self.conns = conns  # {connIdx: connObj}
 		# for stage-based opt
 		self.stages = {}    # {id, stageObj}
-		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3]), no zero in this list
+		self.numJob = []	# num_of_jobs in non-empty each conn (e.g. [2,2,3])
+		self.numJobBounds = []	# numJob+[1], used to gen state-id
 		self.stageConnList = []	# [connObj1, connObj2, ...] with numJob, it's used to gen newState
 		self.stageList = []
 		for connIdx in sorted(conns):
 			conn = conns[connIdx]
-			# self.numJob.append(len(conn.jobs))
-			# self.connList.append(conn)
 			for stage in conn.stages.values():
 				if not stage.skippable and not stage.id in self.stages.keys():
 					self.stages[stage.id] = stage
 					stage.initJobs()
 		for stageId in sorted(self.stages):
 			stage = self.stages[stageId]
-			self.numJob.append(len(stage.jobs))
+			jobLen = len(stage.jobs)
+			self.numJob.append(jobLen)
+			self.numJobBounds.append(jobLen+1)
 			self.stageList.append(stage)
 			stageConns = []
 			for conn in conns.values():
@@ -42,7 +43,7 @@ class StateManager():
 	def initStates(self, curConn, curStage):
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
-		initState = State.State([0]*len(self.numJob))
+		initState = State.State(0, [0]*len(self.numJob))
 		# create pUnits of initState for connections in curStage
 		# for connection in self.conns.values():
 		# 	if connection in curStage.conns:
@@ -74,21 +75,19 @@ class StateManager():
 			parentState = self.states[sIdx]
 			for j in range(len(self.numJob)):
 				# create a newstate from parentstate
-				newState = State.State(list(parentState.stateList), parentState.jobs.copy())
-				if newState.getVal(j) == self.numJob[j]:
+				stateList = list(parentState.stateList)
+				if stateList[j] == self.numJob[j]:
 					continue
-				newState.addVal(j, 1)	#modify newState
+				stateList[j] += 1
+				newState= State.State(self.genStateId(stateList), stateList, parentState.jobs.copy())
 
 				stage = self.stageList[j]
 				connList = self.stageConnList[j]
 				jobIdx = newState.getVal(j) - 1 
 				job = stage.jobs[jobIdx]
-				# important to stage-base opt
+				# key to stage-base opt
 				if job in newState.jobs:
 					continue
-				# connection = self.connList[j]
-				# jobIdx = newState.getVal(j) - 1 
-				# job = connection.jobs[jobIdx]
 				try:
 					idx = self.newStates.index(newState)
 				except ValueError:
@@ -141,8 +140,22 @@ class StateManager():
 					self.states.remove(state)
 		return total_states, total_links	
 
+	def genStateId(self, stateList):
+		id = 0
+		for i in range(len(stateList)):
+			id = id*self.numJobBounds[i]+stateList[i]
+		return id
+
+
+    # int value = 0;
+    # for(int i=0; i<coodinates.length; i++) {
+    #   value = value*bounds[i]+coodinates[i];
+    # }
+    # return value;value = (value-coodinates[i])/bounds[i];
+    # }
+
 	def printState(self, state):
-		retval = 'state: '+str(state.totalVal())+' '+str(state)
+		retval = 'state: '+str(state.totalVal())+' '+str(state.id)+' '+str(state)
 		if len(state.pUnits) > 0:
 			retval += " parent_states:"
 			for connIdx in sorted(state.pUnits.keys()):

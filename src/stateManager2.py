@@ -9,10 +9,13 @@ class StateManager():
 		self.elapse = elapse
 		self.curConnIdx = -1
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
+		self.numJobBounds = []
 		# connOjbs: parameter passed to state.updateVals to calc phase-switch time
 		self.connOjbs = []	# pass as a parameter to state.updateVals to calc phase-switch time
 		for conn in sorted(conns):
-			self.numJob.append(len(conns[conn].jobs))
+			jobLen = len(conns[conn].jobs)
+			self.numJob.append(jobLen)
+			self.numJobBounds.append(jobLen+1)
 			self.connOjbs.append(conns[conn])
 			if conn == curConn:
 				self.curConnIdx = len(self.connOjbs) - 1
@@ -28,7 +31,7 @@ class StateManager():
 	def initStates(self, curStage):
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
-		initState = State.State([0]*self.nRoutes)
+		initState = State.State(0,[0]*self.nRoutes)
 		initState.stateStages = [curStage]*self.nRoutes
 		self.newStates.append(initState)
 		self.states.append(initState)
@@ -53,10 +56,16 @@ class StateManager():
 			parentState = self.states[sIdx]
 			for j in range(self.nRoutes):
 				# create a newstate from parentstate
-				newState = State.State(list(parentState.stateList))
-				if newState.getVal(j) == self.numJob[j]:
+				stateList = list(parentState.stateList)
+				if stateList[j] == self.numJob[j]:
 					continue
-				newState.addVal(j, 1)	#modify newState
+				stateList[j] += 1
+				newState= State.State(self.genStateId(stateList), stateList)
+
+				# newState = State.State(list(parentState.stateList))
+				# if newState.getVal(j) == self.numJob[j]:
+				# 	continue
+				# newState.addVal(j, 1)	#modify newState
 				try:
 					idx = self.newStates.index(newState)
 				except ValueError:
@@ -75,49 +84,7 @@ class StateManager():
 				# 	idx = self.states.index(newState)
 				# 	self.states[idx].addParentState(j,parentState)
 		self.stateIdx= endIdx
-		self.jobIdx += 1
-
-	# def exploreNewState(self, state):
-	# 	for connIdx, pState in state.parentStates.iteritems():
-	# 		pruneSibs = state.updateVal(self.curConnIdx, self.connOjbs, connIdx, pState)
-	# 		self.printState(state)
-	# 		print 'prunSibs: ', pruneSibs
-	# 		if pruneSibs:
-	# 			pState.removeSiblings(connIdx)
-
-
-	# def exploreNewStates(self):
-	# 	total_states = 0
-	# 	total_links = 0
-	# 	s = self.newStates[0]
-	# 	if sum(s.stateList) == 0:
-	# 		self.newStates = []
-	# 	else:
-	# 		for state in self.newStates:
-	# 			if len(state.parentStates) > 0:
-	# 				selfRemoveList = []
-	# 				for connIdx, pState in state.parentStates.iteritems():
-	# 					pruneSelf, pruneSibs, numLinks = state.updateVal(
-	# 						self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
-	# 					if pruneSelf:
-	# 						selfRemoveList.append([pState, connIdx])
-	# 						# pState.removeLinks(connIdx, True)
-	# 					elif pruneSibs:
-	# 						pState.removeLinks(connIdx, False)
-	# 					# raw_input("Press Enter to continue...")
-	# 					total_links += numLinks
-	# 					# print ' jjjjj: {}'.format(pState.stateList)
-	# 				total_states += 1
-	# 				for pState, connIdx in selfRemoveList:
-	# 					pState.removeLinks(connIdx, True)
-	# 				self.printState(state)
-	# 		while self.newStates:
-	# 			state = self.newStates.pop()
-	# 			if len(state.parentStates) == 0:
-	# 				print '   prune ... {}'.format(state.stateList)
-	# 				# self.printState(state)
-	# 				self.states.remove(state)
-	# 	return total_states, total_links	
+		self.jobIdx += 1	
 
 
 	def exploreNewStatesOld(self):
@@ -142,10 +109,11 @@ class StateManager():
 		retval += ' ends:'+str(state.ends)
 		print retval
 
-	# def printStates(self):
-	# 	for state in self.states:
-	# 		self.printState(state)
-	# 	print 'total states: ', len(self.states)
+	def genStateId(self, stateList):
+		id = 0
+		for i in range(len(stateList)):
+			id = id*self.numJobBounds[i]+stateList[i]
+		return id
 
 	def getSolution(self, conns):
 		finalState = self.states[-1]

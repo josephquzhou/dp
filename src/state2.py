@@ -5,7 +5,8 @@ import random
 random.seed(30)
 
 class State(object):
-	def __init__(self,stateList):
+	def __init__(self,id,stateList):
+		self.id = id
 		self.stateList = stateList
 		self.parentStates = {}	#{connIdx: pState}
 		self.childStates = {}	#{connIdx, cState}
@@ -23,7 +24,8 @@ class State(object):
 	def __eq__(self, other): 
 		if not isinstance(other, State):
 			return False
-		return self.stateList == other.stateList
+		return self.id == other.id
+		# return self.stateList == other.stateList
 
 	def __repr__(self):
 		retvl = str(self.stateList)
@@ -40,23 +42,6 @@ class State(object):
 
 	def totalVal(self):
 		return sum(self.stateList)
-
-	# def getMinVal(self):
-	# 	result = False
-	# 	v = sys.maxint
-	# 	i = 0
-	# 	for idx in ranges(len(self.values)):
-	# 		val = self.values[idx]
-	# 		if val < 0:
-	# 			continue
-	# 		if val <= v:
-	# 			if val < v:
-	# 				result = True
-	# 			else:
-	# 				result = False
-	# 			v = val
-	# 			i = idx 
-	# 	return result, v, i
 
 
 	def addParentState(self, connIdx, pState):
