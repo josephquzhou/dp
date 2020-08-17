@@ -112,10 +112,10 @@ class State(object):
 			# 	pState.pUnit[stageId].lock = True
 
 			# if curConnIdx == stageId and end < stage.min - elapse:
-				# print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
-					# pState.stateList,stageId,self.stateList,end,
-					# pUnit.stageStart,stage.min)
-				# pruneAllSibs = True
+			# 	print '   min-green - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
+			# 		pState.stateList,stageId,self.stateList,end,
+			# 		pUnit.stageStart,stage.min)
+			# 	pruneAllSibs = True
 			# elif curConnIdx == stageId and end > pUnit.stageStart + stage.max - elapse:
 
 			if stageId == curStageId:
@@ -126,9 +126,9 @@ class State(object):
 					pruneSelf = True
 			else:
 				if end > stageStart + stage.max:
-					print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-						pState.stateList,stageId,self.stateList,stage.id,end,
-						stageStart,stage.max)
+					# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+					# 	pState.stateList,stageId,self.stateList,stage.id,end,
+					# 	stageStart,stage.max)
 					pruneSelf = True
 
 			# elif end > pUnit.stageStart + stage.max - elapse:
@@ -160,24 +160,24 @@ class State(object):
 				permitT, stage, stageStart = parentStage.getPermitTime(0, pState, pcIdx, 
 					stageId,connection.idx,
 					connection)
-				print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
-					pcIdx, self.stateList, permitT, stageStart, parentStage.id, stage.id)
+				# print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
+					# pcIdx, self.stateList, permitT, stageStart, parentStage.id, stage.id)
 				delay, end = newJob.calcDelay(permitT)
 
 				# max-green heuristic
 				if end > stageStart + stage.max:
-					print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-						pState.stateList,stageId,self.stateList,stage.id,end,
-						stageStart,stage.max)
+					# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+						# pState.stateList,stageId,self.stateList,stage.id,end,
+						# stageStart,stage.max)
 					nLinks += 1
 					continue
 
 				# if stage is ppUnit.stage and end < stageStart + stage.min:
-				# if stageId ==  pcIdx and end < stageStart + stage.min:
-				# 	# print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
-				# 	# 	pState.stateList,stageId,self.stateList,stage.id, end,
-				# 	# 	ppUnit.stageStart,stage.min)
-				# 	ppUnit.lock = True
+				if stageId ==  pcIdx and end < stageStart + stage.min:
+					# print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
+					# 	pState.stateList,stageId,self.stateList,stage.id, end,
+					# 	ppUnit.stageStart,stage.min)
+					ppUnit.lock = True
 
 				if (ppUnit.value + delay) < minVal:
 					minVal = ppUnit.value + delay

@@ -133,7 +133,7 @@ class StateManager():
 					total_states += 1
 					for pState, stageId in removeList:
 						pState.removeLinks(stageId, True)
-					self.printState(state)
+					# self.printState(state)
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.pUnits) == 0:

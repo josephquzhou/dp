@@ -127,7 +127,7 @@ class StateManager():
 			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
 			total_states += 1
 			total_links += nLinks
-			self.printState(state)
+			# self.printState(state)
 		self.newStates = []
 		return total_states, total_links
 
@@ -167,7 +167,7 @@ class StateManager():
 			pState = state.parentStates[cIdx]
 			# set scheduled value to jobs
 			job =  state.jobs[cIdx]
-			jobEnd =  state.ends[cIdx]
+			jobEnd =  state.ends[cIdx][cIdx]
 			jobDur = job.end - job.start
 			jobStart = jobEnd - jobDur
 			job.setSchedule(jobStart, jobEnd,  state.stateStages[cIdx].id)
