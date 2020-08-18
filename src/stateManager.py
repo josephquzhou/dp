@@ -112,19 +112,16 @@ class StateManager():
 			for state in self.newStates:
 				if len(state.pUnits) > 0:
 					removeList = []
-					# saveList = []
 					for stageId, pUnit in state.pUnits.iteritems():
 						pState = pUnit.pState
 						if pState == None:
 							continue
-						pruneSelf, numLinks = state.updateVal(
+						pruneSelf, pruneAllSibs,numLinks = state.updateVal(
 							self.elapse, self.curConnIdx, self.curStageId, stageId, pState)
 						if pruneSelf:
 							removeList.append([pState, stageId])
-							# pState.removeLinks(stageId, True)
-						# elif pruneAllSibs:
-							# saveList.append([pState, stageId])
-							# pState.removeLinks(stageId, False)
+						elif pruneAllSibs:
+							pState.removeLinks(stageId, False)
 						# elif pruneYoungSibs:
 						# 	pState.removeYoung(stageId, False)
 						# raw_input("Press Enter to continue...")
@@ -136,7 +133,7 @@ class StateManager():
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.pUnits) == 0:
-					# print '   prune ... {}'.format(state.stateList)
+					print '   prune ... {}'.format(state.stateList)
 					self.states.remove(state)
 		return total_states, total_links	
 
@@ -145,14 +142,6 @@ class StateManager():
 		for i in range(len(stateList)):
 			id = id*self.numJobBounds[i]+stateList[i]
 		return id
-
-
-    # int value = 0;
-    # for(int i=0; i<coodinates.length; i++) {
-    #   value = value*bounds[i]+coodinates[i];
-    # }
-    # return value;value = (value-coodinates[i])/bounds[i];
-    # }
 
 	def printState(self, state):
 		retval = 'state: '+str(state.totalVal())+' '+str(state.id)+' '+str(state)

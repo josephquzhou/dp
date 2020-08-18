@@ -82,6 +82,7 @@ class State(object):
 
 	def updateVal(self, elapse, curConnIdx, curStageId, stageId, pState):
 		pruneSelf = False
+		pruneAllSibs= False
 		# pruneYoungSibs = False
 		pUnit = self.pUnits[stageId]
 		newJob = pUnit.job 
@@ -206,7 +207,6 @@ class State(object):
 				# 	break
 
 			if minVal < sys.maxint:
-				# pUnit = self.pUnits[stageId]
 				pUnit.stage = minStage
 				pUnit.stageStart = minStageStart
 				if minIdx == minStage.id:
@@ -217,12 +217,12 @@ class State(object):
 				pUnit.schedule.append(connection.idx)
 				pUnit.schedule2 = list(pState.pUnits[minIdx].schedule2)
 				pUnit.schedule2.append(minStage.id)
-				# if stageId == minIdx and end < minStageStart + minStage.min:
-				# 	pruneAllSibs = True
+				if stageId == minIdx and end < minStageStart + minStage.min:
+					pruneAllSibs = True
 			else:
 				pruneSelf = True
 		# return pruneSelf, pruneAllSibs, pruneYoungSibs, nLinks
-		return pruneSelf, nLinks
+		return pruneSelf, pruneAllSibs, nLinks
 
 
 
