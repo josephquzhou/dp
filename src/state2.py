@@ -1,23 +1,21 @@
 
 import sys
-import random
 
-random.seed(30)
 
 class State(object):
 	def __init__(self,id,stateList):
 		self.id = id
 		self.stateList = stateList
-		self.parentStates = {}	#{connIdx: pState}
-		self.childStates = {}	#{connIdx, cState}
+		self.parentStates = {}	#{cIdx: pState}
+		self.childStates = {}	#{cIdx: cState}
+
 		nConn = len(stateList)
 		self.stateStages = [None]*nConn
 		self.stateStageStarts = [0]*nConn		# for parallel routes
 		self.jobs = [None]*nConn				# newly added
-		self.ends = []
+		self.ends = []							# sublists in list to record 'end' of each connection
 		for i in range(nConn):
 			self.ends.append([0]*nConn)
-		# self.ends = [[0]*nConn]*nConn					# newly added
 		self.values = [-1]*nConn	# values for partial schedules
 		self.schedules = [[]]*nConn	# partial schedules in []
 
@@ -25,7 +23,6 @@ class State(object):
 		if not isinstance(other, State):
 			return False
 		return self.id == other.id
-		# return self.stateList == other.stateList
 
 	def __repr__(self):
 		retvl = str(self.stateList)
@@ -44,10 +41,10 @@ class State(object):
 		return sum(self.stateList)
 
 
-	def addParentState(self, connIdx, pState):
+	def addParentState(self, cIdx, pState):
 		if not pState in self.parentStates:
-			self.parentStates[connIdx] = pState
-			pState.childStates[connIdx] = self
+			self.parentStates[cIdx] = pState
+			pState.childStates[cIdx] = self
 
 
 	# key function in dp
@@ -56,47 +53,46 @@ class State(object):
 	# the alg complexity is the same as in xiao-feng's paper
 	def updateVals(self, elapse, curConnIdx, connObjList):
 		total_links = 0
-		for connIdx, pState in self.parentStates.iteritems():
-			connection = connObjList[connIdx]
-			jobIdx = self.stateList[connIdx] - 1
+		for cIdx, pState in self.parentStates.iteritems():
+			connection = connObjList[cIdx]
+			jobIdx = self.stateList[cIdx] - 1
 			newJob = connection.jobs[jobIdx]
 			# special case for init state (e.g. [0,0,0])
-			if sum(pState.stateList) == 0:
+			if pState.id == 0:
 				curConnection = connObjList[curConnIdx]
-				permitT, stage, stageStart = curConnection.getPermitTime1(elapse,pState,
-					0,connIdx, connection, True)
+				permitT, stage, stageStart = curConnection.getPermitTime(elapse,pState,
+					0,cIdx, connection, True)
 				# print '   JOE - state:{}->{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
-				# 	self.stateList, permitT, stageStart, pState.stateStages[connIdx].id, stage.id)
-				# jobIdx = self.stateList[connIdx] - 1
+				# 	self.stateList, permitT, stageStart, pState.stateStages[cIdx].id, stage.id)
+				# jobIdx = self.stateList[cIdx] - 1
 				# newJob = connection.jobs[jobIdx]
 				delay, end = newJob.calcDelay(permitT)
 
 				# max-green heuristic
-				if connIdx == curConnIdx:
+				if cIdx == curConnIdx:
 					if end > stageStart + stage.max - elapse:
 						# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{} - elapse:{}'.format(
-						# 	pState.stateList,connIdx,self.stateList,stage.id,end,
+						# 	pState.stateList,cIdx,self.stateList,stage.id,end,
 						# 	stageStart,stage.max,elapse)
 						total_links += 1
 						continue
 				else:
 					if end > stageStart + stage.max:
 						# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-						# 	pState.stateList,connIdx,self.stateList,stage.id,end,
+						# 	pState.stateList,cIdx,self.stateList,stage.id,end,
 						# 	stageStart,stage.max)
 						total_links += 1
 						continue
 
-				self.stateStages[connIdx] = stage
-				self.stateStageStarts[connIdx] = stageStart
-				self.jobs[connIdx] = newJob
+				self.stateStages[cIdx] = stage
+				self.stateStageStarts[cIdx] = stageStart
+				self.jobs[cIdx] = newJob
 				if stage is pState.stateStages[curConnIdx]:
-					self.ends[connIdx] = list(pState.ends[curConnIdx])
-				self.ends[connIdx][connIdx] = end
-				# self.ends[connIdx] = end
-				self.values[connIdx] = delay
-				# self.schedules[connIdx] = list(pState.schedules[connIdx])
-				self.schedules[connIdx].append(connIdx)
+					self.ends[cIdx] = list(pState.ends[curConnIdx])
+				self.ends[cIdx][cIdx] = end
+				self.values[cIdx] = delay
+				# self.schedules[cIdx] = list(pState.schedules[cIdx])
+				self.schedules[cIdx].append(cIdx)
 				total_links += 1
 			# normal case
 			else:
@@ -106,56 +102,47 @@ class State(object):
 				minStage = None
 				minJob = None
 				minStageStart = 0
-				for cIdx in range(len(self.stateList)):
+				for pcIdx in range(len(self.stateList)):
 					# check whether pState is valid
-					if pState.values[cIdx] != -1:
-						parentConn = connObjList[cIdx]
-						parentStage = pState.stateStages[cIdx]
-						permitT, stage, stageStart = parentConn.getPermitTime1(0, pState, cIdx, connIdx,
+					if pState.values[pcIdx] != -1:
+						parentConn = connObjList[pcIdx]
+						parentStage = pState.stateStages[pcIdx]
+						permitT, stage, stageStart = parentConn.getPermitTime(0, pState, pcIdx, cIdx,
 							connection)
 						# print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
-							# cIdx, self.stateList, permitT, stageStart, pState.stateStages[cIdx].id, stage.id)
+							# pcIdx, self.stateList, permitT, stageStart, pState.stateStages[pcIdx].id, stage.id)
 						delay, end = newJob.calcDelay(permitT)
 
 						# max-green heuristic
 						if end > stageStart + stage.max:
 							# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-								# pState.stateList,connIdx,self.stateList,stage.id,end,
+								# pState.stateList,cIdx,self.stateList,stage.id,end,
 								# stageStart,stage.max)
 							total_links += 1
 							continue
-						# print '       ddddddd connIdx:{} cIx:{} ends:{}'.format(connIdx, cIdx, self.ends)
-						if (pState.values[cIdx] + delay) < minVal:
-							minVal = pState.values[cIdx] + delay
-							minIdx = cIdx
+						# print '       ddddddd cIdx:{} cIx:{} ends:{}'.format(cIdx, pcIdx, self.ends)
+						if (pState.values[pcIdx] + delay) < minVal:
+							minVal = pState.values[pcIdx] + delay
+							minIdx = pcIdx
 							minEnd = end
 							minStage = stage
 							minJob = newJob
 							minStageStart = stageStart
 						total_links += 1
 				if minVal < sys.maxint:
-					self.stateStages[connIdx] = minStage
-					self.stateStageStarts[connIdx] = minStageStart
-					self.jobs[connIdx] = minJob
+					self.stateStages[cIdx] = minStage
+					self.stateStageStarts[cIdx] = minStageStart
+					self.jobs[cIdx] = minJob
 					if minStage is pState.stateStages[minIdx]:
-						# print '    oooo: ends:{}'.format(pState.ends[minIdx])
-						self.ends[connIdx] = list(pState.ends[minIdx])
-					self.ends[connIdx][connIdx] = minEnd
-					# print '       DDDDDDD connIdx:{} cIx:{} ends:{}'.format(connIdx, cIdx, self.ends)
-
-					# self.ends[connIdx] = minEnd
-					self.values[connIdx] = minVal
-					self.schedules[connIdx] = list(pState.schedules[minIdx])
-					self.schedules[connIdx].append(connIdx)
+						self.ends[cIdx] = list(pState.ends[minIdx])
+					self.ends[cIdx][cIdx] = minEnd
+					self.values[cIdx] = minVal
+					self.schedules[cIdx] = list(pState.schedules[minIdx])
+					self.schedules[cIdx].append(cIdx)
 		return total_links
 
-	# def genExploreSeq(self,curConnIdx):
-	# 	orig = range(len(self.stateList))
-	# 	idx = orig.index(curConnIdx)
-	# 	retvl = orig[idx:]
-	# 	for i in range(idx):
-	# 		retvl.append(i)
-	# 	return retvl
+
+
 
 
 

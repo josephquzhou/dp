@@ -12,7 +12,7 @@ import time
 random.seed(30)
 
 class DyProg():
-	def __init__(self, data):
+	def __init__(self, data, old=False):
 		# jobs
 		self.NumJob = data['job']['NumJob']
 		self.JobStart = data['job']['JobStart']
@@ -27,11 +27,12 @@ class DyProg():
 		self.conns = dict()		# {connIdx: connObj}
 		self.stageManager = Stage.StageManager(data)
 		self.init()
-
-		self.stateManager = StateManager.StateManager(self.elapse,self.curConn,
-			self.stageManager.stages[self.curStage], self.conns)
-		self.stateManager2 = StateManager2.StateManager(self.elapse,self.curConn,
-			self.stageManager.stages[self.curStage], self.conns)
+		if old:
+			self.stateManager2 = StateManager2.StateManager(self.elapse,self.curConn,
+				self.stageManager.stages[self.curStage], self.conns)
+		else:
+			self.stateManager = StateManager.StateManager(self.elapse,self.curConn,
+				self.stageManager.stages[self.curStage], self.conns)
 		self.solution = []
 
 	# init self.jobs and self.conns
@@ -99,19 +100,18 @@ class DyProg():
 			self.stateManager2.getSolution(self.conns)
 			return
 
-		finalState = self.stateManager.states[-1]
-		# minVal = 0
-		minVal = sys.maxint
-		idx = sys.maxint
-		for k in finalState.pUnits.keys():
-			val = finalState.pUnits[k].value
-			# if val > minVal:
-			if val < minVal:
-				minVal = val
-				idx = k
-		print '\nbest_schedule:{} best_schedule2:{} best_val:{}'.format(
-			finalState.pUnits[idx].schedule, finalState.pUnits[idx].schedule2, minVal)
-
+		# finalState = self.stateManager.states[-1]
+		# minVal = sys.maxint
+		# idx = sys.maxint
+		# for k in finalState.pUnits.keys():
+		# 	val = finalState.pUnits[k].value
+		# 	# if val > minVal:
+		# 	if val < minVal:
+		# 		minVal = val
+		# 		idx = k
+		# print '\nbest_schedule:{} best_schedule2:{} best_val:{}'.format(
+		# 	finalState.pUnits[idx].schedule, finalState.pUnits[idx].schedule2, minVal)
+		finalState, idx = self.getFinalState()
 		sched = list(reversed(finalState.pUnits[idx].schedule2))
 		state = finalState
 		cIdx = idx
@@ -141,6 +141,30 @@ class DyProg():
 			print jobStr
 		print 'total_delay: {}'.format(total_delay)
 
+	# due to stage-opt, it's possible to have more than one bottom level states	
+	def getFinalState(self):
+		fStates = []
+		for state in reversed(self.stateManager.states):
+			if sum(state.stateList) == self.stateManager.nJobs:
+				fStates.append(state)
+			else:
+				break
+		if len(fStates) > 1:
+			print "There are {} final states!!!".format(len(fStates))
+
+		minVal = sys.maxint
+		minIdx = sys.maxint
+		minState = None
+		for state in fStates:
+			for k in state.pUnits.keys():
+				val = state.pUnits[k].value
+				if val < minVal:
+					minVal = val
+					minIdx = k
+					minState = state
+		print '\nbest_schedule:{} best_schedule2:{} best_val:{}'.format(
+			minState.pUnits[minIdx].schedule, minState.pUnits[minIdx].schedule2, minVal)
+		return minState, minIdx
 	 	
 	def dpPrint(self):
 		connDict = {}

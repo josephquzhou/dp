@@ -16,7 +16,7 @@ else:
 with open(filename, 'r') as input:
 	data = json.load(input)
 # print json.dumps(data)
-dp = dp.DyProg(data)
+dp = dp.DyProg(data,old)
 
 dp.run(old)
 dp.getSolution(old)

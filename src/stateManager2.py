@@ -1,13 +1,12 @@
 import sys
 import state2 as State
-# import copy
 
 class StateManager():
 	def __init__(self,elapse,curConn,curStage, conns):
 		self.newStates = []
 		self.states = []
 		self.elapse = elapse
-		self.curConnIdx = -1
+		self.cCIdx = -1		#cCIdx: current connection 'internal' idx
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
 		self.numJobBounds = []
 		# connOjbs: parameter passed to state.updateVals to calc phase-switch time
@@ -18,13 +17,12 @@ class StateManager():
 			self.numJobBounds.append(jobLen+1)
 			self.connOjbs.append(conns[conn])
 			if conn == curConn:
-				self.curConnIdx = len(self.connOjbs) - 1
+				self.cCIdx = len(self.connOjbs) - 1
 		self.nJobs = sum(self.numJob)	# total num of jobs
 		self.nRoutes = len(self.numJob)	# total num of routes (conns/phases/stages)
 		self.jobIdx = 0
 		self.stateIdx = 0
 		self.pruneOn = True
-		# self.pruneOn = False
 		print 'numJob: ', self.numJob
 		self.initStates(curStage)
 
@@ -61,11 +59,6 @@ class StateManager():
 					continue
 				stateList[j] += 1
 				newState= State.State(self.genStateId(stateList), stateList)
-
-				# newState = State.State(list(parentState.stateList))
-				# if newState.getVal(j) == self.numJob[j]:
-				# 	continue
-				# newState.addVal(j, 1)	#modify newState
 				try:
 					idx = self.newStates.index(newState)
 				except ValueError:
@@ -74,15 +67,6 @@ class StateManager():
 					self.newStates.append(newState)
 				else:
 					self.newStates[idx].addParentState(j,parentState)
-
-				
-				# if not newState in self.states:
-				# 	newState.addParentState(j,parentState)
-				# 	self.states.append(newState)
-				# 	self.newStates.append(newState)
-				# else:
-				# 	idx = self.states.index(newState)
-				# 	self.states[idx].addParentState(j,parentState)
 		self.stateIdx= endIdx
 		self.jobIdx += 1	
 
@@ -91,7 +75,7 @@ class StateManager():
 		total_states = 0
 		total_links = 0
 		for state in self.newStates:
-			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
+			nLinks = state.updateVals(self.elapse, self.cCIdx, self.connOjbs)
 			total_states += 1
 			total_links += nLinks
 			# self.printState(state)
@@ -117,12 +101,10 @@ class StateManager():
 
 	def getSolution(self, conns):
 		finalState = self.states[-1]
-		# minVal = 0
 		minVal = sys.maxint
 		idx = sys.maxint
 		for k in finalState.parentStates.keys():
 			val = finalState.values[k]
-			# if val > minVal:
 			if val < minVal:
 				minVal = val
 				idx = k

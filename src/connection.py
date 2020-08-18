@@ -16,53 +16,7 @@ class Connection():
 	def getStage(self, id):
 		return self.stages[id]
 
-	# def getPermitTime(self, elapse, pState, pStageId, pConnIdx, stageId, connIdx, conn, firstPhase=False):
-	# 	pUnit = pState.pUnits[pStageId]
-	# 	# pConnEnd = pUnit.ends[pConnIdx]
-	# 	pStage = pUnit.stage
-	# 	stage = pStage
-	# 	if stageId == pStageId:
-	# 	# if conn in pStage.conns:
-	# 		if firstPhase:
-	# 			t = 0
-	# 		elif connIdx == pConnIdx:
-	# 			t = pUnit.ends[pConnIdx]
-	# 		else:
-	# 			# different conns belong to the same stage
-	# 			# if connIdx in pState.pUnits.keys():
-	# 			# 	t = pState.pUnits[stageId].end
-	# 			# else:
-	# 			# 	t = pUnit.stageStart + pStage.startup
-	# 			t = max(pUnit.stageStart + pStage.startup, pState.pUnits[pStageId].ends[connIdx])
-	# 		stageStart = pUnit.stageStart
-	# 	else:
-	# 		if firstPhase:
-	# 			t = max(0, pStage.min - elapse) + pStage.clearance
-	# 		else:
-	# 			jobEnd = 0
-	# 			for end in pUnit.ends.values():
-	# 				if end > jobEnd:
-	# 					jobEnd = end
-	# 			# for pcIdx in pState.pUnits.keys():
-	# 			# 	if pState.pUnits[pcIdx].stage == pStage and pState.pUnits[pcIdx].end > jobEnd:
-	# 			# 		jobEnd = pState.pUnits[pcIdx].end
-	# 			t = max(jobEnd, pUnit.stageStart + pStage.min) + pStage.clearance
-	# 		stage = pStage.nextStage
-	# 		while stage.isSkipable():
-	# 			stage = stage.nextStage
-	# 		while not conn in stage.conns:
-	# 			t += stage.min + stage.clearance
-	# 			# Joe: the following code if-check should be activated
-	# 			# if not stage.isSkipable():
-	# 			# 	t +=  stage.min + stage.clearance
-	# 			stage = stage.nextStage
-	# 			while stage.isSkipable():
-	# 				stage = stage.nextStage
-	# 		stageStart = t
-	# 		t += stage.startup
-	# 	return t, stage, stageStart
-
-	def getPermitTime1(self, elapse, pState, pCIdx, cIdx, conn, firstPhase=False):
+	def getPermitTime(self, elapse, pState, pCIdx, cIdx, conn, firstPhase=False):
 		# pConnEnd = pState.ends[pCIdx]
 		# print '    JJJJJ: pCIdx:{} cIdx:{} pState.ends:{}'.format(pCIdx,cIdx,pState.ends[pCIdx])
 		pStage = pState.stateStages[pCIdx]

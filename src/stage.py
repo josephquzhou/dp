@@ -21,16 +21,16 @@ class Stage():
 			for job in conn.jobs:
 				self.jobs.append(job)
 		self.jobs.sort(key=lambda x: x.start)
-		#debug
-		print self.printJobs()
+		# print self.printJobs()
 
-	def getPermitTime(self, elapse, pState, pStageId, stageId, connIdx, conn, firstPhase=False):
+	def getPermitTime(self, elapse, pState, pStageId, stageId, conn, firstPhase=False):
 		# print '    JJJJJ: cIdx:{} pState.ends:{}'.format(connIdx,pState.pUnits[pStageId].ends)
 		pUnit = pState.pUnits[pStageId]
 		pStage = pUnit.stage
-		stage = pStage
+		stage = None
+		connIdx = conn.idx
+		# same stage
 		if stageId == pStageId:
-		# if conn in pStage.conns:
 			if firstPhase:
 				t = 0
 			# elif connIdx == pConnIdx:
@@ -45,35 +45,41 @@ class Stage():
 					t = pUnit.stageStart + pStage.startup
 				else:
 					t = pUnit.ends[connIdx]
-
 			stageStart = pUnit.stageStart
+			stage = pStage
+		# diff stages
 		else:
-			if firstPhase:
-				t = max(0, pStage.min - elapse) + pStage.clearance
+			cStage = pStage
+			nStage = self.getNextStage(cStage)
+			if conn in cStage.conns and conn in nStage.conns:
+				###### to-do
+				print ' surprise surprise surprise!!!'
+				print 'pStageId:{} stageId:{} connIdx:{}'.format(pStageId,stageId,connIdx)
+				exit()
 			else:
-				jobEnd = 0
-				for end in pUnit.ends.values():
-					if end > jobEnd:
-						jobEnd = end
-				# for pcIdx in pState.pUnits.keys():
-				# 	if pState.pUnits[pcIdx].stage == pStage and pState.pUnits[pcIdx].end > jobEnd:
-				# 		jobEnd = pState.pUnits[pcIdx].end
-				t = max(jobEnd, pUnit.stageStart + pStage.min) + pStage.clearance
-			stage = pStage.nextStage
-			while stage.isSkipable():
-				stage = stage.nextStage
-			while not conn in stage.conns:
-				t += stage.min + stage.clearance
-				# Joe: the following code if-check should be activated
-				# if not stage.isSkipable():
-				# 	t +=  stage.min + stage.clearance
-				stage = stage.nextStage
-				while stage.isSkipable():
-					stage = stage.nextStage
-			stageStart = t
-			t += stage.startup
+				if firstPhase:
+					t = max(0, cStage.min - elapse) + cStage.clearance
+				else:
+					jobEnd = 0
+					for end in pUnit.ends.values():
+						if end > jobEnd:
+							jobEnd = end
+					t = max(jobEnd, pUnit.stageStart + cStage.min) + cStage.clearance
+				while not stageId == nStage.id: 
+				# while not conn in stage.conns:
+					t += nStage.min + nStage.clearance
+					nStage = self.getNextStage(nStage)
+				stage = nStage
+				stageStart = t
+				t += stage.startup
 		# print 't:{} stage:{} stageStart:{}'.format(t,stage.id,stageStart)
 		return t, stage, stageStart
+
+	def getNextStage(self, stage):
+		nStage = stage.nextStage
+		while nStage.isSkipable():
+			nStage = nStage.nextStage
+		return nStage
 
 	def setNextStage(self, next):
 		self.nextStage = next
@@ -87,6 +93,7 @@ class Stage():
 			retval += ' (job: {}, st:{}, conn:{})'.format(
 				job.id, job.start,job.conn.idx)
 		return retval
+
 # class BetweenStage():
 # 	def __init__(self, id, fromStage, toStage, clearanceTime):
 # 		self.id = id
