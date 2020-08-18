@@ -14,7 +14,6 @@ class ParentUnit():
 		self.value = -1
 		self.schedule = []
 		self.schedule2 = []
-		self.lock = False
 
 		self.conns = {}		# {connIdx: connObj}
 		self.ends = {}		# {connIdx: end}
@@ -154,8 +153,6 @@ class State(object):
 			minStageStart = 0
 			for psIdx in sorted(pState.pUnits.keys()): 
 				ppUnit = pState.pUnits[psIdx]
-				if ppUnit.lock:
-					continue
 				pStage = ppUnit.stage
 				permitT, stage, stageStart = pStage.getPermitTime(0, pState, psIdx, 
 					stageId,
@@ -173,11 +170,11 @@ class State(object):
 					continue
 
 				# if stage is ppUnit.stage and end < stageStart + stage.min:
-				if stageId ==  psIdx and end < stageStart + stage.min:
-					# print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
-					# 	pState.stateList,stageId,self.stateList,stage.id, end,
-					# 	ppUnit.stageStart,stage.min)
-					ppUnit.lock = True
+				# if stageId ==  psIdx and end < stageStart + stage.min:
+				# 	# print '   min-green - {}-({})>{} stage={} job_end:{} < stage_start:{} + stage_min:{}'.format(
+				# 	# 	pState.stateList,stageId,self.stateList,stage.id, end,
+				# 	# 	ppUnit.stageStart,stage.min)
+				# 	ppUnit.lock = True
 
 				if (ppUnit.value + delay) < minVal:
 					minVal = ppUnit.value + delay

@@ -29,7 +29,7 @@ class Stage():
 		pStage = pUnit.stage
 		stage = None
 		connIdx = conn.idx
-		# same stage
+		# same stage: 
 		if stageId == pStageId:
 			if firstPhase:
 				t = 0
@@ -47,7 +47,7 @@ class Stage():
 					t = pUnit.ends[connIdx]
 			stageStart = pUnit.stageStart
 			stage = pStage
-		# diff stages
+		# diff stages: 1) connIdx in cStage and nStage (no clearance time) 2) others
 		else:
 			cStage = pStage
 			nStage = cStage.getNextStage()
