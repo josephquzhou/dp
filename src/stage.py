@@ -50,7 +50,7 @@ class Stage():
 		# diff stages
 		else:
 			cStage = pStage
-			nStage = self.getNextStage(cStage)
+			nStage = cStage.getNextStage()
 			if conn in cStage.conns and conn in nStage.conns:
 				###### to-do
 				print ' surprise surprise surprise!!!'
@@ -68,15 +68,15 @@ class Stage():
 				while not stageId == nStage.id: 
 				# while not conn in stage.conns:
 					t += nStage.min + nStage.clearance
-					nStage = self.getNextStage(nStage)
+					nStage = nStage.getNextStage()
 				stage = nStage
 				stageStart = t
 				t += stage.startup
 		# print 't:{} stage:{} stageStart:{}'.format(t,stage.id,stageStart)
 		return t, stage, stageStart
 
-	def getNextStage(self, stage):
-		nStage = stage.nextStage
+	def getNextStage(self):
+		nStage = self.nextStage
 		while nStage.isSkipable():
 			nStage = nStage.nextStage
 		return nStage

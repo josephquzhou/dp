@@ -17,7 +17,6 @@ class Connection():
 		return self.stages[id]
 
 	def getPermitTime(self, elapse, pState, pCIdx, cIdx, conn, firstPhase=False):
-		# pConnEnd = pState.ends[pCIdx]
 		# print '    JJJJJ: pCIdx:{} cIdx:{} pState.ends:{}'.format(pCIdx,cIdx,pState.ends[pCIdx])
 		pStage = pState.stateStages[pCIdx]
 		stage = pStage # as return val
@@ -41,23 +40,14 @@ class Connection():
 				t = max(0, pStage.min - elapse) + pStage.clearance
 			else:
 				jobEnd = 0
-				# get max jobEnd in case siblings are in the same stage
-				# for pcIdx in pState.parentStates.keys():
-				# 	if pState.values[pcIdx] != -1 and pState.stateStages[pcIdx] == pStage and \
-				# 		pState.ends[pcIdx] > jobEnd:
-				# 		jobEnd = pState.ends[pcIdx]
 				for idx in range(len(pState.ends[pCIdx])):
 					if pState.ends[pCIdx][idx] > jobEnd:
 						jobEnd = pState.ends[pCIdx][idx]
 				t = max(jobEnd, pState.stateStageStarts[pCIdx] + pStage.min) + pStage.clearance
-			stage = pStage.nextStage
-			while stage.isSkipable():  # probably unnecessary
-				stage = stage.nextStage
+			stage = pStage.getNextStage()
 			while not conn in stage.conns:
 				t += stage.min + stage.clearance
-				stage = stage.nextStage
-				while stage.isSkipable():
-					stage = stage.nextStage
+				stage = stage.getNextStage()
 			stageStart = t
 			t += stage.startup
 		return t, stage, stageStart

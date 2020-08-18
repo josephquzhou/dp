@@ -9,15 +9,14 @@ class StateManager():
 		self.cCIdx = -1		#cCIdx: current connection 'internal' idx
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
 		self.numJobBounds = []
-		# connOjbs: parameter passed to state.updateVals to calc phase-switch time
-		self.connOjbs = []	# pass as a parameter to state.updateVals to calc phase-switch time
+		self.connObjs = []	# 
 		for conn in sorted(conns):
 			jobLen = len(conns[conn].jobs)
 			self.numJob.append(jobLen)
 			self.numJobBounds.append(jobLen+1)
-			self.connOjbs.append(conns[conn])
+			self.connObjs.append(conns[conn])
 			if conn == curConn:
-				self.cCIdx = len(self.connOjbs) - 1
+				self.cCIdx = len(self.connObjs) - 1
 		self.nJobs = sum(self.numJob)	# total num of jobs
 		self.nRoutes = len(self.numJob)	# total num of routes (conns/phases/stages)
 		self.jobIdx = 0
@@ -75,7 +74,7 @@ class StateManager():
 		total_states = 0
 		total_links = 0
 		for state in self.newStates:
-			nLinks = state.updateVals(self.elapse, self.cCIdx, self.connOjbs)
+			nLinks = state.updateVals(self.elapse, self.cCIdx, self.connObjs)
 			total_states += 1
 			total_links += nLinks
 			# self.printState(state)
