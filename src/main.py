@@ -1,6 +1,7 @@
 import sys
 import json
 import dp
+import cProfile
 import stateManager as StateManger
 
 old = False
@@ -15,8 +16,9 @@ else:
 
 with open(filename, 'r') as input:
 	data = json.load(input)
-# print json.dumps(data)
 dp = dp.DyProg(data,old)
 
+# cProfile.run("dp.run(old)")
 dp.run(old)
+
 dp.getSolution(old)

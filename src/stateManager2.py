@@ -47,6 +47,8 @@ class StateManager():
 
 	def genNewStates(self):
 		print ''
+		stateSet = set()	#use set() to speed up finding existin state
+		stateDict = {}		#use dict to speed up grabbing a state
 		startIdx = self.stateIdx
 		endIdx = len(self.states)
 		for sIdx in range(startIdx,endIdx):
@@ -57,15 +59,24 @@ class StateManager():
 				if stateList[j] == self.numJob[j]:
 					continue
 				stateList[j] += 1
-				newState= State.State(self.genStateId(stateList), stateList)
-				try:
-					idx = self.newStates.index(newState)
-				except ValueError:
+				stateId = self.genStateId(stateList)
+				if stateId in stateSet:
+					stateDict[stateId].addParentState(j,parentState)
+				else:
+					newState= State.State(stateId, stateList)
 					newState.addParentState(j,parentState)
 					self.states.append(newState)
 					self.newStates.append(newState)
-				else:
-					self.newStates[idx].addParentState(j,parentState)
+					stateSet.add(stateId)
+					stateDict[stateId] = newState		
+				# try:
+				# 	idx = self.newStates.index(newState)
+				# except ValueError:
+				# 	newState.addParentState(j,parentState)
+				# 	self.states.append(newState)
+				# 	self.newStates.append(newState)
+				# else:
+				# 	self.newStates[idx].addParentState(j,parentState)
 		self.stateIdx= endIdx
 		self.jobIdx += 1	
 

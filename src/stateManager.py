@@ -44,10 +44,6 @@ class StateManager():
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
 		initState = State.State(0, [0]*len(self.numJob))
-		# create pUnits of initState for connections in curStage
-		# for connection in self.conns.values():
-		# 	if connection in curStage.conns:
-		# 		initState.pUnits[connection.idx] = State.ParentUnit(None,curStage,connection,None)
 		idx = self.stageList.index(curStage)
 		initState.pUnits[curStage.id] = State.ParentUnit(
 			None,curStage, self.stageConnList[idx],None)
@@ -67,8 +63,45 @@ class StateManager():
 			# print "{} new states are generated.".format(len(self.newStates))
 			return True
 
+	# def genNewStates(self):
+	# 	print ''
+	# 	startIdx = self.stateIdx
+	# 	endIdx = len(self.states)
+	# 	for sIdx in range(startIdx,endIdx):
+	# 		parentState = self.states[sIdx]
+	# 		for j in range(len(self.numJob)):
+	# 			# create a newstate from parentstate
+	# 			stateList = list(parentState.stateList)
+	# 			if stateList[j] == self.numJob[j]:
+	# 				continue
+	# 			stateList[j] += 1
+	# 			newState= State.State(self.genStateId(stateList), stateList, parentState.jobs.copy())
+
+	# 			stage = self.stageList[j]
+	# 			connList = self.stageConnList[j]
+	# 			jobIdx = newState.getVal(j) - 1 
+	# 			job = stage.jobs[jobIdx]
+	# 			# key to stage-base opt
+	# 			if job in newState.jobs:
+	# 				continue
+	# 			try:
+	# 				idx = self.newStates.index(newState)
+	# 			except ValueError:
+	# 				newState.addParentState(stage,connList,parentState,job)
+	# 				newState.jobs.add(job)
+	# 				# newState.addParentState(connection.idx,parentState,connection,job)
+	# 				self.states.append(newState)
+	# 				self.newStates.append(newState)
+	# 			else:
+	# 				self.newStates[idx].addParentState(stage,connList, parentState,job)
+	# 				# self.newStates[idx].addParentState(connection.idx,parentState,connection,job)
+	# 	self.stateIdx= endIdx
+	# 	self.jobIdx += 1
+		
 	def genNewStates(self):
 		print ''
+		stateSet = set()	#use set() to speed up finding existin state
+		stateDict = {}		#use dict to speed up grabbing a state
 		startIdx = self.stateIdx
 		endIdx = len(self.states)
 		for sIdx in range(startIdx,endIdx):
@@ -79,26 +112,24 @@ class StateManager():
 				if stateList[j] == self.numJob[j]:
 					continue
 				stateList[j] += 1
-				newState= State.State(self.genStateId(stateList), stateList, parentState.jobs.copy())
-
 				stage = self.stageList[j]
 				connList = self.stageConnList[j]
-				jobIdx = newState.getVal(j) - 1 
+				jobIdx = stateList[j] - 1 
 				job = stage.jobs[jobIdx]
 				# key to stage-base opt
-				if job in newState.jobs:
+				if job in parentState.jobs:
 					continue
-				try:
-					idx = self.newStates.index(newState)
-				except ValueError:
+				stateId = self.genStateId(stateList)
+				if stateId in stateSet:
+					stateDict[stateId].addParentState(stage,connList, parentState,job)
+				else:
+					newState= State.State(stateId, stateList, parentState.jobs.copy())
 					newState.addParentState(stage,connList,parentState,job)
 					newState.jobs.add(job)
-					# newState.addParentState(connection.idx,parentState,connection,job)
 					self.states.append(newState)
 					self.newStates.append(newState)
-				else:
-					self.newStates[idx].addParentState(stage,connList, parentState,job)
-					# self.newStates[idx].addParentState(connection.idx,parentState,connection,job)
+					stateSet.add(stateId)
+					stateDict[stateId] = newState
 		self.stateIdx= endIdx
 		self.jobIdx += 1
 
@@ -114,8 +145,6 @@ class StateManager():
 					removeList = []
 					for stageId, pUnit in state.pUnits.iteritems():
 						pState = pUnit.pState
-						if pState == None:
-							continue
 						pruneSelf, pruneAllSibs,numLinks = state.updateVal(
 							self.elapse, self.curConnIdx, self.curStageId, stageId, pState)
 						if pruneSelf:

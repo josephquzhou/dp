@@ -72,18 +72,18 @@ class State(object):
 				# note: this heuristic will have problem 
 				#       when cIdx is also valid in the next stage!
 				# if cIdx == curConnIdx:
-				# 	if end > stageStart + stage.max:
-				# 	# if end > stageStart + stage.max - elapse:
-				# 		# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{} - elapse:{}'.format(
-				# 		# 	pState.stateList,cIdx,self.stateList,stage.id,end,
-				# 		# 	stageStart,stage.max,elapse)
+				# 	# if end > stageStart + stage.max:
+				# 	if end > stageStart + stage.max - elapse:
+				# 		print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{} - elapse:{}'.format(
+				# 			pState.stateList,cIdx,self.stateList,stage.id,end,
+				# 			stageStart,stage.max,elapse)
 				# 		total_links += 1
 				# 		continue
 				# else:
 				if end > stageStart + stage.max:
-					# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-					# 	pState.stateList,cIdx,self.stateList,stage.id,end,
-					# 	stageStart,stage.max)
+					print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+						pState.stateList,cIdx,self.stateList,stage.id,end,
+						stageStart,stage.max)
 					total_links += 1
 					continue
 

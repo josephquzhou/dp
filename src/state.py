@@ -32,8 +32,8 @@ class State(object):
 		self.pUnits = {} 		# {stageId: ParentUnit object}
 
 	def __eq__(self, other): 
-		if not isinstance(other, State):
-			return False
+		# if not isinstance(other, State):
+		# 	return False
 		return self.id == other.id
 
 	def __repr__(self):
@@ -118,18 +118,18 @@ class State(object):
 			# 	pruneAllSibs = True
 			# elif curConnIdx == stageId and end > pUnit.stageStart + stage.max - elapse:
 
-			if stageId == curStageId:
-				if end > stageStart + stage.max - elapse:
-					# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-					# 	pState.stateList,stageId,self.stateList,stage.id,end,
-					# 	stageStart,stage.max)
-					pruneSelf = True
-			else:
-				if end > stageStart + stage.max:
-					# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
-					# 	pState.stateList,stageId,self.stateList,stage.id,end,
-					# 	stageStart,stage.max)
-					pruneSelf = True
+			# if stageId == curStageId:
+			# 	if end > stageStart + stage.max - elapse:
+			# 		# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+			# 		# 	pState.stateList,stageId,self.stateList,stage.id,end,
+			# 		# 	stageStart,stage.max)
+			# 		pruneSelf = True
+			# else:
+			if end > stageStart + stage.max:
+				# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+				# 	pState.stateList,stageId,self.stateList,stage.id,end,
+				# 	stageStart,stage.max)
+				pruneSelf = True
 
 			# elif end > pUnit.stageStart + stage.max - elapse:
 				# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
