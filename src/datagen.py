@@ -14,7 +14,7 @@ def gendata(filename):
 	# data['job'] = genjob2()
 	# data['phase'] = genphase2()
 
-	data['job'] = genjob3(30)
+	data['job'] = genjob3(50)
 	# data['job'] = genjob3(10)
 	data['phase'] = genphase3()
 
@@ -48,15 +48,16 @@ def genjob2():
 def genjob3(n):
 	job = {}
 	njob3 = random.randint(2,n)
+	njob5 = random.randint(2,n)
 	njob6 = random.randint(2,n)
-	njob9 = random.randint(2,n)
+	njob9 = random.randint(2,n/3)
 	njob10 = random.randint(2,n)
-	njob12 = random.randint(2,n)
+	njob12 = random.randint(2,n/3)
 
-	job['NumJob'] = [0, 0, 0, njob3, 0, 0, njob6, 0, 0, njob9, njob10, 0, njob12]
+	job['NumJob'] = [0, 0, 0, njob3, 0, njob5, njob6, 0, 0, njob9, njob10, 0, njob12]
 	job['JobStart'] = []
 	job['JobEnd'] = []
-	for n in [njob3,njob6,njob9,njob10,njob12]:
+	for n in [njob3,njob5,njob6,njob9,njob10,njob12]:
 		sst = 0
 		for i in range(n):
 			st = random.randint(sst,sst+3)
