@@ -25,7 +25,7 @@ class Stage():
 
 	def getPermitTime(self, elapse, pState, pStageId, stageId, conn, firstPhase=False):
 		# print '    JJJJJ: cIdx:{} pState.ends:{}'.format(connIdx,pState.pUnits[pStageId].ends)
-		ppUnit = pState.pUnits[pStageId]
+		ppUnit = pState.units[pStageId]
 		pStage = ppUnit.stage
 		stage = None
 		connIdx = conn.idx
