@@ -5,6 +5,7 @@ class StateManager():
 	def __init__(self,elapse,curConn,curStage, conns):
 		self.newStates = []
 		self.states = []
+		self.parentStates = []
 		self.elapse = elapse
 		self.cCIdx = -1		#cCIdx: current connection 'internal' idx
 		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
@@ -32,6 +33,7 @@ class StateManager():
 		initState.stateStages = [curStage]*self.nRoutes
 		self.newStates.append(initState)
 		self.states.append(initState)
+		self.parentStates = list(self.states)
 		self.jobIdx = 0
 		self.stateIdx = 0
 
@@ -42,17 +44,19 @@ class StateManager():
 			return False
 		else:
 			self.genNewStates()
+			self.parentStates = list(self.newStates)
 			# print "{} new states are generated.".format(len(self.newStates))
 			return True
 
 	def genNewStates(self):
 		print ''
-		stateSet = set()	#use set() to speed up finding existin state
+		stateSet = set()	#use set() to speed up finding existing state
 		stateDict = {}		#use dict to speed up grabbing a state
 		startIdx = self.stateIdx
 		endIdx = len(self.states)
-		for sIdx in range(startIdx,endIdx):
-			parentState = self.states[sIdx]
+		for parentState in self.parentStates:
+		# for sIdx in range(startIdx,endIdx):
+			# parentState = self.states[sIdx]
 			for j in range(self.nRoutes):
 				# create a newstate from parentstate
 				stateList = list(parentState.stateList)
@@ -69,14 +73,6 @@ class StateManager():
 					self.newStates.append(newState)
 					stateSet.add(stateId)
 					stateDict[stateId] = newState		
-				# try:
-				# 	idx = self.newStates.index(newState)
-				# except ValueError:
-				# 	newState.addParentState(j,parentState)
-				# 	self.states.append(newState)
-				# 	self.newStates.append(newState)
-				# else:
-				# 	self.newStates[idx].addParentState(j,parentState)
 		self.stateIdx= endIdx
 		self.jobIdx += 1	
 
@@ -98,7 +94,7 @@ class StateManager():
 			retval += " parent_states:"
 			for connIdx in state.parentStates.keys():
 				retval += ' {'+ str(connIdx) + ': ' + str(state.parentStates[connIdx])+'}'
-		retval += ' sched:'+str(state.schedules)
+		retval += ' pconns:'+str(state.pConnIdxs)
 		retval += ' vals:'+str(state.values)
 		retval += ' ends:'+str(state.ends)
 		print retval
@@ -118,9 +114,10 @@ class StateManager():
 			if val < minVal:
 				minVal = val
 				idx = k
-		print '\nbest_schedule:{} best_val:{}'.format(finalState.schedules[idx], minVal)
+		sched = self.getBestSchedule(finalState, idx)
+		print '\nbest_schedule:{} best_val:{}'.format(sched, minVal)
 
-		sched = list(reversed(finalState.schedules[idx]))
+		# sched = list(reversed(finalState.schedules[idx]))
 		state = finalState
 		cIdx = idx
 		for cIdx in sched:
@@ -148,3 +145,13 @@ class StateManager():
 			print jobStr
 		print 'total_delay: {}'.format(total_delay)
 
+	def getBestSchedule(self,finalState, connIdx):
+		sched = [connIdx]
+		pState = finalState.parentStates[connIdx]
+		psIdx = finalState.pConnIdxs[connIdx]
+		while pState.id != 0: #psIdx != -1:
+			sched.append(psIdx)
+			idx = psIdx
+			psIdx = pState.pConnIdxs[idx]
+			pState = pState.parentStates[idx]
+		return sched

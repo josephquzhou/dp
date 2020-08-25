@@ -3,6 +3,8 @@ import json
 import dp
 import cProfile
 import stateManager as StateManger
+# from guppy import hpy
+# h = hpy()
 
 old = False
 if len(sys.argv) == 3:
@@ -18,7 +20,10 @@ with open(filename, 'r') as input:
 	data = json.load(input)
 dp = dp.DyProg(data,old)
 
-# cProfile.run("dp.run(old)")
 dp.run(old)
+# cProfile.run("dp.run(old)")
 
 dp.getSolution(old)
+
+# x = h.heap()
+# print 'memory size: {}'.format(x.size)

@@ -70,64 +70,47 @@ class DyProg():
 		total_links = 0
 		runStart = time.time()
 		if old:
+			runDur = 0
 			while self.stateManager2.hasNewStates():
+				runS = time.time()
 				subtotal, nLinks = self.stateManager2.exploreNewStatesOld()
 				total_states += subtotal
 				total_links += nLinks
+				runDur += time.time() - runS
 		else:
+			runStart = time.time()
 			while self.stateManager.hasNewStates():
 				subtotal, nLinks = self.stateManager.exploreNewStates()
 				total_states += subtotal
 				total_links += nLinks	
-		runDur = time.time() - runStart
+			runDur = time.time() - runStart
 		print 'total jobs: {}   total conns: {}'.format(sum(self.NumJob), len(self.conns))
 		print 'total explored states: {}     links: {}'.format(total_states, total_links)
 		print 'total run duration: {:.3f} milliseconds'.format(runDur*1000)
-
-	# def getSolutionSummary(self):
-	# 	finalState = self.stateManager.states[-1]
-	# 	minVal = sys.maxint
-	# 	idx = sys.maxint
-	# 	for k in finalState.pUnits.keys():
-	# 		val = finalState.pUnits[k].value
-	# 		if val < minVal:
-	# 			minVal = val
-	# 			idx = k
-	# 	print '\nbest_schedule:{} best_val:{}'.format(finalState.pUnits[idx].schedule, minVal)
 
 	def getSolution(self,old=False):
 		if old:
 			self.stateManager2.getSolution(self.conns)
 			return
 
-		# finalState = self.stateManager.states[-1]
-		# minVal = sys.maxint
-		# idx = sys.maxint
-		# for k in finalState.pUnits.keys():
-		# 	val = finalState.pUnits[k].value
-		# 	# if val > minVal:
-		# 	if val < minVal:
-		# 		minVal = val
-		# 		idx = k
-		# print '\nbest_schedule:{} best_schedule2:{} best_val:{}'.format(
-		# 	finalState.pUnits[idx].schedule, finalState.pUnits[idx].schedule2, minVal)
-		finalState, idx = self.getFinalState()
-		sched = list(reversed(finalState.pUnits[idx].schedule2))
+		finalState, idx, sched = self.getFinalState()
+		# sched = self.getBestSchedule(finalState, idx)
+		# sched = list(reversed(finalState.pUnits[idx].schedule2))
 		state = finalState
-		cIdx = idx
-		for cIdx in sched:
-			pState = state.pUnits[cIdx].pState
+		# sIdx = idx
+		for sIdx in sched:
+			pState = state.pUnits[sIdx].pState
 			# set scheduled value to jobs
-			job =  state.pUnits[cIdx].job
+			job =  state.pUnits[sIdx].job
 			connIdx = job.conn.idx
-			jobEnd =  state.pUnits[cIdx].ends[connIdx]
+			jobEnd =  state.pUnits[sIdx].ends[connIdx]
 			jobDur = job.end - job.start
 			jobStart = jobEnd - jobDur
-			job.setSchedule(jobStart, jobEnd,  state.pUnits[cIdx].stage.id) #.stateStages[cIdx].id)
+			job.setSchedule(jobStart, jobEnd,  state.pUnits[sIdx].stage.id) #.stateStages[sIdx].id)
 			print '{} - (conn={:2d},stage={}): {}\tst={}\tend={}\tdur={}\tdelay={}\tval={}'.format(
 				sum(state.stateList), connIdx,
-				state.pUnits[cIdx].stage.id,
-				state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.pUnits[cIdx].value)
+				state.pUnits[sIdx].stage.id,
+				state.stateList, jobStart, jobEnd, jobDur, jobEnd-job.end, state.pUnits[sIdx].value)
 			state = pState
 
 		total_delay = 0
@@ -162,10 +145,22 @@ class DyProg():
 					minVal = val
 					minIdx = k
 					minState = state
-		print '\nbest_schedule:{} best_schedule2:{} best_val:{}'.format(
-			minState.pUnits[minIdx].schedule, minState.pUnits[minIdx].schedule2, minVal)
-		return minState, minIdx
+		sched = self.getBestSchedule(minState,minIdx)
+		print '\nbest_schedule:{} best_val:{}'.format(
+			sched, minVal)
+		return minState, minIdx, sched
 	 	
+	def getBestSchedule(self,finalState, stageId):
+		sched = [stageId]
+		pState = finalState.pUnits[stageId].pState
+		psIdx = finalState.pUnits[stageId].pStageId
+		while pState.id != 0: #psIdx != -1:
+			sched.append(psIdx)
+			idx = psIdx
+			psIdx = pState.pUnits[idx].pStageId
+			pState = pState.pUnits[idx].pState
+		return sched
+
 	def dpPrint(self):
 		connDict = {}
 		jobDict = {}

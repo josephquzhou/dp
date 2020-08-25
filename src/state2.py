@@ -17,7 +17,8 @@ class State(object):
 		for i in range(nConn):
 			self.ends.append([0]*nConn)
 		self.values = [-1]*nConn	# values for partial schedules
-		self.schedules = [[]]*nConn	# partial schedules in []
+		# self.schedules = [[]]*nConn	# partial schedules in []
+		self.pConnIdxs = [-1]*nConn
 
 	def __eq__(self, other): 
 		if not isinstance(other, State):
@@ -64,22 +65,9 @@ class State(object):
 					0,cIdx, connection, True)
 				# print '   JOE - state:{}->{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
 				# 	self.stateList, permitT, stageStart, pState.stateStages[cIdx].id, stage.id)
-				# jobIdx = self.stateList[cIdx] - 1
-				# newJob = connection.jobs[jobIdx]
 				delay, end = newJob.calcDelay(permitT)
 
-				# max-green heuristic
-				# note: this heuristic will have problem 
-				#       when cIdx is also valid in the next stage!
-				# if cIdx == curConnIdx:
-				# 	# if end > stageStart + stage.max:
-				# 	if end > stageStart + stage.max - elapse:
-				# 		print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{} - elapse:{}'.format(
-				# 			pState.stateList,cIdx,self.stateList,stage.id,end,
-				# 			stageStart,stage.max,elapse)
-				# 		total_links += 1
-				# 		continue
-				# else:
+				# max-green constraint
 				if end > stageStart + stage.max:
 					print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 						pState.stateList,cIdx,self.stateList,stage.id,end,
@@ -95,7 +83,8 @@ class State(object):
 				self.ends[cIdx][cIdx] = end
 				self.values[cIdx] = delay
 				# self.schedules[cIdx] = list(pState.schedules[cIdx])
-				self.schedules[cIdx].append(cIdx)
+				# self.schedules[cIdx].append(cIdx)
+				self.pConnIdxs[cIdx] = curConnIdx
 				total_links += 1
 			# normal case
 			else:
@@ -116,14 +105,13 @@ class State(object):
 							# pcIdx, self.stateList, permitT, stageStart, pState.stateStages[pcIdx].id, stage.id)
 						delay, end = newJob.calcDelay(permitT)
 
-						# max-green heuristic
+						# max-green constraint
 						if end > stageStart + stage.max:
 							# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 								# pState.stateList,cIdx,self.stateList,stage.id,end,
 								# stageStart,stage.max)
 							total_links += 1
 							continue
-						# print '       ddddddd cIdx:{} cIx:{} ends:{}'.format(cIdx, pcIdx, self.ends)
 						if (pState.values[pcIdx] + delay) < minVal:
 							minVal = pState.values[pcIdx] + delay
 							minIdx = pcIdx
@@ -140,8 +128,9 @@ class State(object):
 						self.ends[cIdx] = list(pState.ends[minIdx])
 					self.ends[cIdx][cIdx] = minEnd
 					self.values[cIdx] = minVal
-					self.schedules[cIdx] = list(pState.schedules[minIdx])
-					self.schedules[cIdx].append(cIdx)
+					# self.schedules[cIdx] = list(pState.schedules[minIdx])
+					# self.schedules[cIdx].append(cIdx)
+					self.pConnIdxs[cIdx] = minIdx
 		return total_links
 
 

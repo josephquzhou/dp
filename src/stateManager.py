@@ -4,8 +4,9 @@ import state as State
 
 class StateManager():
 	def __init__(self,elapse,curConnIdx,curStage,conns):
-		self.newStates = []
-		self.states = []
+		self.states = []		# all states
+		self.parentStates = []	# parent states to gen newStates
+		self.newStates = []		# new states
 		self.elapse = elapse
 		self.curConnIdx = curConnIdx
 		self.curConn = conns[curConnIdx]
@@ -50,6 +51,8 @@ class StateManager():
 
 		self.newStates.append(initState)
 		self.states.append(initState)
+		self.parentStates = self.states[:]
+		# self.parentStates = list(self.states)
 		self.jobIdx = 0
 		self.stateIdx = 0
 
@@ -60,21 +63,19 @@ class StateManager():
 			return False
 		else:
 			self.genNewStates()
-			# print "{} new states are generated.".format(len(self.newStates))
+			self.parentStates = self.newStates[:]
+			# self.parentStates = list(self.newStates)
 			return True
-		
+
 	def genNewStates(self):
 		print ''
-		stateSet = set()	#use set() to speed up finding existin state
+		stateSet = set()	#use set() to speed up finding existing state
 		stateDict = {}		#use dict to speed up grabbing a state
-		startIdx = self.stateIdx
-		endIdx = len(self.states)
-		# for parentState in self.states:
-		for sIdx in range(startIdx,endIdx):
-			parentState = self.states[sIdx]
+		for parentState in self.parentStates:
 			for j in range(len(self.numJob)):
 				# create a newstate from parentstate
-				stateList = list(parentState.stateList)
+				stateList = parentState.stateList[:]
+				# stateList = list(parentState.stateList)
 				if stateList[j] == self.numJob[j]:
 					continue
 				stateList[j] += 1
@@ -87,7 +88,7 @@ class StateManager():
 					continue
 				stateId = self.genStateId(stateList)
 				if stateId in stateSet:
-					stateDict[stateId].addParentState(stage,connList, parentState,job)
+					stateDict[stateId].addParentState(stage,connList,parentState,job)
 				else:
 					newState= State.State(stateId, stateList, parentState.jobs.copy())
 					newState.addParentState(stage,connList,parentState,job)
@@ -96,18 +97,13 @@ class StateManager():
 					self.newStates.append(newState)
 					stateSet.add(stateId)
 					stateDict[stateId] = newState
-		# self.state = list(self.newStates)
-		self.stateIdx= endIdx
-		self.jobIdx += 1		
+		self.jobIdx += 1
 
 	# def genNewStates(self):
 	# 	print ''
-	# 	stateSet = set()	#use set() to speed up finding existin state
+	# 	stateSet = set()	#use set() to speed up finding existing state
 	# 	stateDict = {}		#use dict to speed up grabbing a state
-	# 	startIdx = self.stateIdx
-	# 	endIdx = len(self.states)
-	# 	for sIdx in range(startIdx,endIdx):
-	# 		parentState = self.states[sIdx]
+	# 	for parentState in self.parentStates:
 	# 		for j in range(len(self.numJob)):
 	# 			# create a newstate from parentstate
 	# 			stateList = list(parentState.stateList)
@@ -132,8 +128,7 @@ class StateManager():
 	# 				self.newStates.append(newState)
 	# 				stateSet.add(stateId)
 	# 				stateDict[stateId] = newState
-	# 	self.stateIdx= endIdx
-	# 	self.jobIdx += 1
+	# 	self.jobIdx += 1		
 
 	def exploreNewStates(self):
 		total_states = 0
@@ -164,8 +159,9 @@ class StateManager():
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.pUnits) == 0:
-					print '   prune ... {}'.format(state.stateList)
-					self.states.remove(state)
+					# print '   prune ... {}'.format(state.stateList)
+					self.parentStates.remove(state)
+					# self.states.remove(state)
 		return total_states, total_links	
 
 	def genStateId(self, stateList):
@@ -180,16 +176,17 @@ class StateManager():
 			retval += " parent_states:"
 			for connIdx in sorted(state.pUnits.keys()):
 				retval += ' {'+ str(connIdx) + ': ' + str(state.pUnits[connIdx].pState)+'}'
-		sched = []
-		sched2 = []
+		# sched = []
+		pstages = []
 		vals = []
 		ends = []
 		stages = []
 		jobs = []
 		for connIdx in sorted(state.pUnits):
 			pUnit = state.pUnits[connIdx]
-			sched.append(pUnit.schedule)
-			sched2.append(pUnit.schedule2)
+			# sched.append(pUnit.schedule)
+			# sched2.append(pUnit.schedule2)
+			pstages.append(pUnit.pStageId)
 			vals.append(pUnit.value)
 			ends.append(pUnit.ends[pUnit.job.conn.idx])   #?
 			if pUnit.job:
@@ -198,8 +195,9 @@ class StateManager():
 			else:
 				jobs.append(-1)
 				stages.append(-1)
-		retval += ' sched:'+str(sched)
-		retval += ' sched2:'+str(sched2)
+		# retval += ' sched:'+str(sched)
+		retval += ' pstages:'+str(pstages)
+		# retval += ' sched2:'+str(sched2)
 		retval += ' vals:'+str(vals)
 		retval += ' ends:'+str(ends)
 		retval += ' stages:'+str(stages)
