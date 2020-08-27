@@ -141,8 +141,11 @@ class State():
 					minPermitT = permitT
 					minStage = stage
 					minStageStart = stageStart
+					# min-green: having problem!
+					# if stageId == minIdx and end < minStageStart + minStage.min:
+					# 	pruneAllSibs = True
+					# 	break
 				nLinks += 1
-
 			if minVal < sys.maxint:
 				unit.stage = minStage
 				unit.stageStart = minStageStart
