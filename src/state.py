@@ -65,7 +65,8 @@ class State():
 			del state.units[idx]
 			del self.childStates[idx]
 
-	def updateVal(self, elapse, curConnIdx, curStageId, stageId, pState):
+	# def updateVal(self, elapse, curConnIdx, curStageId, stageId, pState):
+	def updateVal(self, elapse, curStageId, stageId, pState):
 		pruneSelf = False
 		pruneAllSibs= False
 		# pruneYoungSibs = False
@@ -141,10 +142,6 @@ class State():
 					minPermitT = permitT
 					minStage = stage
 					minStageStart = stageStart
-					# min-green: having problem!
-					# if stageId == minIdx and end < minStageStart + minStage.min:
-					# 	pruneAllSibs = True
-					# 	break
 				nLinks += 1
 			if minVal < sys.maxint:
 				unit.stage = minStage
@@ -154,7 +151,8 @@ class State():
 				unit.ends[connIdx] = minEnd
 				unit.value = minVal
 				unit.pStageId = minIdx
-				# min-green heuristic
+				# min-green heuristic: necessary to be here. 
+				# because the same stage cannot gurantee minVal
 				if stageId == minIdx and end < minStageStart + minStage.min:
 					pruneAllSibs = True
 			else:

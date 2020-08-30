@@ -51,32 +51,39 @@ class StateManager():
 		idx = self.stageList.index(curStage)
 		initState.units[curStage.id] = State.StateUnit(
 			None,curStage, self.stageConnList[idx],None)
-		self.newStates.append(initState)
 		self.states.append(initState)
-		self.parentStates = self.states[:]
-		# self.parentStates = list(self.states)
+		# self.parentStates = self.states[:]
+		self.newStates = self.states[:]
 		self.jobIdx = 0
 		self.stateIdx = 0
 
-	def hasNewStates(self):
-		if len(self.newStates) > 0:
-			return True
-		elif self.jobIdx >= self.nJobs:
-			return False
-		else:
-			self.genNewStates()
-			if len(self.newStates) == 0:
-				return False
-			else:
-				self.parentStates = self.newStates[:]
-				# self.parentStates = list(self.newStates)
-				return True
+	def exploreStates(self):
+		while len(self.newStates) > 0:
+			self.genNewStates(self.newStates[:])
 
-	def genNewStates(self):
+	# def hasNewStates(self):
+	# 	# if len(self.newStates) > 0:
+	# 	# 	return True
+	# 	if self.jobIdx >= self.nJobs:
+	# 		return False
+	# 	else:
+	# 		self.genNewStates()
+	# 		if len(self.newStates) == 0:
+	# 			return False
+	# 		else:
+	# 			# for state in self.newStates:
+	# 			# 	self.printState(state)
+	# 			self.parentStates = self.newStates[:]
+	# 			self.newStates= []
+	# 			self.hasNewStates()
+	# 			return True
+
+	def genNewStates(self,parentStates):
 		print ''
+		self.newStates=[]
 		stateSet = set()	#use set() to speed up finding existing state
 		stateDict = {}		#use dict to speed up grabbing a state
-		for parentState in self.parentStates:
+		for parentState in parentStates:
 			for j in range(len(self.numJob)):
 				# create a newstate from parentstate
 				stateList = parentState.stateList[:]
@@ -92,9 +99,10 @@ class StateManager():
 					continue
 				stateId = self.genStateId(stateList)
 				if stateId in stateSet:
-					existState = stateDict[stateId]
-					existState.addParentState(stage,connList,parentState,job)
-					# existState.updateVal(self)
+					newState = stateDict[stateId]
+					newState.addParentState(stage,connList,parentState,job)
+					# newState.updateVal(self.elapse, self.curConnIdx, self.curStageId, 
+					# 	stage.id, parentState)
 				else:
 					newState= State.State(stateId, stateList, parentState.jobs.copy())
 					newState.addParentState(stage,connList,parentState,job)
@@ -103,6 +111,10 @@ class StateManager():
 					self.newStates.append(newState)
 					stateSet.add(stateId)
 					stateDict[stateId] = newState
+				pruneSelf,_,_ = newState.updateVal(self.elapse, self.curStageId, 
+					stage.id, parentState)
+				if pruneSelf:
+					parentState.removeLinks(stage.id,True)
 		self.jobIdx += 1
 	
 

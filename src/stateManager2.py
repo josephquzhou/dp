@@ -31,7 +31,7 @@ class StateManager():
 		# create initial state (e.g. [0,0,0])
 		initState = State.State(0,[0]*self.nRoutes)
 		initState.stateStages = [curStage]*self.nRoutes
-		self.newStates.append(initState)
+		# self.newStates.append(initState)
 		self.states.append(initState)
 		self.parentStates = list(self.states)
 		self.jobIdx = 0
