@@ -65,7 +65,7 @@ class State(object):
 					0,cIdx, connection, True)
 				# print '   JOE - state:{}->{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
 				# 	self.stateList, permitT, stageStart, pState.stateStages[cIdx].id, stage.id)
-				delay, end = newJob.calcDelay(permitT)
+				value, end = newJob.calcValue(permitT)
 
 				# max-green constraint
 				if end > stageStart + stage.max:
@@ -81,7 +81,7 @@ class State(object):
 				if stage is pState.stateStages[curConnIdx]:
 					self.ends[cIdx] = list(pState.ends[curConnIdx])
 				self.ends[cIdx][cIdx] = end
-				self.values[cIdx] = delay
+				self.values[cIdx] = value
 				# self.schedules[cIdx] = list(pState.schedules[cIdx])
 				# self.schedules[cIdx].append(cIdx)
 				self.pConnIdxs[cIdx] = curConnIdx
@@ -103,7 +103,7 @@ class State(object):
 							connection)
 						# print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
 							# pcIdx, self.stateList, permitT, stageStart, pState.stateStages[pcIdx].id, stage.id)
-						delay, end = newJob.calcDelay(permitT)
+						value, end = newJob.calcValue(permitT)
 
 						# max-green constraint
 						if end > stageStart + stage.max:
@@ -112,8 +112,8 @@ class State(object):
 								# stageStart,stage.max)
 							total_links += 1
 							continue
-						if (pState.values[pcIdx] + delay) < minVal:
-							minVal = pState.values[pcIdx] + delay
+						if (pState.values[pcIdx] + value) < minVal:
+							minVal = pState.values[pcIdx] + value
 							minIdx = pcIdx
 							minEnd = end
 							minStage = stage

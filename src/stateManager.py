@@ -13,17 +13,21 @@ class StateManager():
 		self.curStageId = curStage.id
 		# self.conns = conns  # {connIdx: connObj}
 		# for stage-based opt
+		self.nJobs = 0		# total number of unique jobs
 		self.stages = {}    # {id, stageObj}
 		self.numJob = []	# num_of_jobs in non-empty each conn (e.g. [2,2,3])
 		self.numJobBounds = []	# numJob+[1], used to gen state-id
 		self.stageConnList = []	# [connObj1, connObj2, ...] with numJob, it's used to gen newState
 		self.stageList = []
+		# init self.nJobs, self.stages
 		for connIdx in sorted(conns):
 			conn = conns[connIdx]
+			self.nJobs += len(conn.jobs)
 			for stage in conn.stages.values():
 				if not stage.skippable and not stage.id in self.stages.keys():
 					self.stages[stage.id] = stage
 					stage.initJobs()
+		# init self.numJob, numJobBounds, stageList, stageConnList	
 		for stageId in sorted(self.stages):
 			stage = self.stages[stageId]
 			jobLen = len(stage.jobs)
@@ -35,7 +39,6 @@ class StateManager():
 				if stageId in conn.stages:
 					 stageConns.append(conn)
 			self.stageConnList.append(stageConns)
-		self.nJobs = sum(self.numJob)	# total num of jobs
 		self.jobIdx = 0
 		self.stateIdx = 0
 		print 'numJob: ', self.numJob
@@ -48,7 +51,6 @@ class StateManager():
 		idx = self.stageList.index(curStage)
 		initState.units[curStage.id] = State.StateUnit(
 			None,curStage, self.stageConnList[idx],None)
-
 		self.newStates.append(initState)
 		self.states.append(initState)
 		self.parentStates = self.states[:]
@@ -63,9 +65,12 @@ class StateManager():
 			return False
 		else:
 			self.genNewStates()
-			self.parentStates = self.newStates[:]
-			# self.parentStates = list(self.newStates)
-			return True
+			if len(self.newStates) == 0:
+				return False
+			else:
+				self.parentStates = self.newStates[:]
+				# self.parentStates = list(self.newStates)
+				return True
 
 	def genNewStates(self):
 		print ''
@@ -125,7 +130,10 @@ class StateManager():
 					total_states += 1
 					for pState, stageId in removeList:
 						pState.removeLinks(stageId, True)
-					# self.printState(state)
+					self.printState(state)
+				else:
+					print 'surprise in exploreNewStates!!'
+					exit()
 			while self.newStates:
 				state = self.newStates.pop()
 				if len(state.units) == 0:
@@ -142,26 +150,26 @@ class StateManager():
 
 	def printState(self, state):
 		retval = 'state: '+str(state.totalVal())+' '+str(state.id)+' '+str(state)
-		if len(state.pUnits) > 0:
+		if len(state.units) > 0:
 			retval += " parent_states:"
-			for connIdx in sorted(state.pUnits.keys()):
-				retval += ' {'+ str(connIdx) + ': ' + str(state.pUnits[connIdx].pState)+'}'
+			for connIdx in sorted(state.units.keys()):
+				retval += ' {'+ str(connIdx) + ': ' + str(state.units[connIdx].pState)+'}'
 		# sched = []
 		pstages = []
 		vals = []
 		ends = []
 		stages = []
 		jobs = []
-		for connIdx in sorted(state.pUnits):
-			pUnit = state.pUnits[connIdx]
-			# sched.append(pUnit.schedule)
-			# sched2.append(pUnit.schedule2)
-			pstages.append(pUnit.pStageId)
-			vals.append(pUnit.value)
-			ends.append(pUnit.ends[pUnit.job.conn.idx])   #?
-			if pUnit.job:
-				jobs.append(pUnit.job.id)
-				stages.append(pUnit.stage.id)
+		for connIdx in sorted(state.units):
+			unit = state.units[connIdx]
+			# sched.append(unit.schedule)
+			# sched2.append(unit.schedule2)
+			pstages.append(unit.pStageId)
+			vals.append(unit.value)
+			ends.append(unit.ends[unit.job.conn.idx])   #?
+			if unit.job:
+				jobs.append(unit.job.id)
+				stages.append(unit.stage.id)
 			else:
 				jobs.append(-1)
 				stages.append(-1)

@@ -17,6 +17,8 @@ class DyProg():
 		self.NumJob = data['job']['NumJob']
 		self.JobStart = data['job']['JobStart']
 		self.JobEnd = data['job']['JobEnd']
+		self.JobWeight = data['job']['Weight']
+		self.JobPressureWeight = data['job']['PressureWeight']
 		self.curConn = data['job']['curConn']
 		self.curStage = data['job']['curStage']
 		self.elapse = data['job']['elapse']
@@ -49,8 +51,9 @@ class DyProg():
 				for i in range(nJobs):
 					jobStart = prevEnd
 					jobEnd = jobStart + 1
-					job = Job.Job(jobIdx,
-						self.JobStart[jobIdx], self.JobEnd[jobIdx],connection)
+					job = Job.Job(jobIdx,self.JobStart[jobIdx], 
+						self.JobEnd[jobIdx],self.JobWeight[jobIdx],
+						self.JobPressureWeight[jobIdx],connection)
 					print job.toString()
 					self.jobs[jobIdx] = job
 					jobs.append(job)
@@ -114,15 +117,18 @@ class DyProg():
 			state = pState
 
 		total_delay = 0
+		total_value = 0.0
 		for conn in sorted(self.conns):
 			jobStr = 'conn:{}'.format(conn)
 			for job in self.conns[conn].jobs: 
-				total_delay += job.schedEnd - job.end
+				delay = job.schedEnd - job.end
+				total_delay += delay
+				total_value += delay*job.weight*job.pressureWeight
 				jobStr += '({} {} {} {} {}) '.format(job.schedStart,
 					job.schedEnd, job.schedEnd-job.schedStart, job.schedEnd,
 					job.schedStage)
 			print jobStr
-		print 'total_delay: {}'.format(total_delay)
+		print 'total_delay: {}   total_value: {}'.format(total_delay, total_value)
 
 	# due to stage-opt, it's possible to have more than one bottom level states	
 	def getFinalState(self):

@@ -8,10 +8,13 @@ data = {}
 
 def gendata(filename):
 	global data
-	# data['job'] = genjob1()
-	# data['phase'] = genphase0()
+	data['job'] = genjob1()			# data00.json (orig)
+	data['phase'] = genphaseOrig()
 
-	# data['job'] = genjob1()
+	# data['job'] = genjob1()		# data01.json: jobs (connIdx=10) shows in two stages
+	# data['phase'] = genphase3()
+
+	# data['job'] = genjob1()			# data1.json
 	# data['phase'] = genphase1()
 
 	# data['job'] = genjob2()
@@ -22,20 +25,21 @@ def gendata(filename):
 	# data['job'] = genjob6(50) # data63.json
 
 	# data['job'] = genjob7(23) # data71.json
-	data['job'] = genjob7(27) # data72.json
-	# data['job'] = genjob9(100)
-	# data['job'] = genjob6(10)
-	data['phase'] = genphase3()
+	# data['job'] = genjob7(27) # data72.json
+	# data['phase'] = genphaseOrig()
 
  	with open(filename,"w") as outfile:
 		json.dump(data, outfile, sort_keys=True)
 		# json.dump(data, outfile, sort_keys=True, indent=4)
+
 
 def genjob1():
 	job = {}
 	job['NumJob'] = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
 	job['JobStart'] = [0, 168, 15, 55, 0, 111, 161]
 	job['JobEnd'] = [67, 198, 25, 65, 83, 121, 191]
+	job['Weight'] = [4.0, 2.0, 1.0, 1.0, 5.0, 1.0, 2.0]
+	job['PressureWeight'] = [0.4290534031165337, 0.4290534031165337, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663]
 	job['curConn'] = 3				#current conn
 		# self.curStage = 5
 	job['curStage'] = 0
@@ -48,6 +52,8 @@ def genjob2():
 	job['NumJob'] = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
 	job['JobStart'] = [0, 168, 15, 55, 0, 111, 161]
 	job['JobEnd'] = [67, 198, 25, 65, 83, 121, 191]
+	job['Weight'] = [4.0, 2.0, 1.0, 1.0, 5.0, 1.0, 2.0]
+	job['PressureWeight'] = [0.4290534031165337, 0.4290534031165337, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663]
 	job['curConn'] = 3				#current conn
 		# self.curStage = 5
 	job['curStage'] = 0
@@ -155,6 +161,8 @@ def genjob6(n):
 	job['elapse'] = 50
 	return job
 
+#######################################################
+
 def genphase0():
 	# change 1: increase stage 0's min from 50 to 120
 	phase = {}
@@ -198,6 +206,20 @@ def genphase2():
 	return phase
 
 def genphase3():
+	# change 1: add conn-10 to stage 1
+	phase = {}
+	# phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
+	phase['connsList'] = [[9,12,10],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
+	phase['mins'] = [23, 0, 0, 100, 0, 50]
+	phase['maxs'] = [43,10,10,600,10,300]
+	phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
+	phase['startups'] = [20, 20, 20, 20, 20, 20]
+	phase['setups'] = [60, 0, 0, 60, 0, 60]
+	phase['skips'] = [False, True, True, False, True, False]
+	phase['stageOrder'] = [1,2,3,4,5,0]
+	return phase
+
+def genphaseOrig():
 	phase = {}
 	phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
 	phase['mins'] = [23, 0, 0, 100, 0, 50]

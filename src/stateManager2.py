@@ -135,15 +135,19 @@ class StateManager():
 			state = pState
 
 		total_delay = 0
+		total_value = 0.0
 		for conn in sorted(conns):
 			jobStr = 'conn:{}'.format(conn)
 			for job in conns[conn].jobs: 
-				total_delay += job.schedEnd - job.end
+				delay = job.schedEnd - job.end
+				total_delay += delay
+				total_value += delay*job.weight*job.pressureWeight
 				jobStr += '({} {} {} {} {}) '.format(job.schedStart,
 					job.schedEnd, job.schedEnd-job.schedStart, job.schedEnd,
 					job.schedStage)
 			print jobStr
-		print 'total_delay: {}'.format(total_delay)
+		print 'total_delay: {}   total_value: {}'.format(total_delay, total_value)
+
 
 	def getBestSchedule(self,finalState, connIdx):
 		sched = [connIdx]

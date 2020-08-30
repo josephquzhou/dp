@@ -82,13 +82,13 @@ class State():
 				stageId, connection, True)
 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 			# 	self.stateList, permitT, pState.stateStages[curConnIdx].id, stage.id)
-			delay, end = newJob.calcDelay(permitT)
+			value, end = newJob.calcValue(permitT)
 			unit.stage = stage
 			unit.stageStart = stageStart
 			if curStageId == stageId:
 				unit.ends = pState.units[curStageId].ends.copy()
 			unit.ends[connIdx] = end
-			unit.value = delay
+			unit.value = value
 			unit.pStageId = curStageId
 			# max-green heuristic
 			if end > stageStart + stage.max:
@@ -124,7 +124,7 @@ class State():
 					connection)
 				# print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
 					# psIdx, self.stateList, permitT, stageStart, pStage.id, stage.id)
-				delay, end = newJob.calcDelay(permitT)
+				value, end = newJob.calcValue(permitT)
 
 				# max-green heuristic
 				if end > stageStart + stage.max:
@@ -134,8 +134,8 @@ class State():
 					nLinks += 1
 					continue
 
-				if (pUnit.value + delay) < minVal:
-					minVal = pUnit.value + delay
+				if (pUnit.value + value) < minVal:
+					minVal = pUnit.value + value
 					minIdx =  psIdx
 					minEnd = end
 					minPermitT = permitT

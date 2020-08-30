@@ -1,10 +1,12 @@
 
 
 class Job():
-	def __init__(self,id,start,end,conn):
+	def __init__(self,id,start,end,weight,pressureWeight,conn):
 		self.id = id
 		self.start = start
 		self.end = end
+		self.weight = weight
+		self.pressureWeight= pressureWeight
 		self.conn = conn
 		self.schedStart = 0
 		self.schedEnd = 0
@@ -15,6 +17,12 @@ class Job():
 		if self.start < permitT:
 			delay = permitT - self.start
 		return delay, delay+self.end
+
+	def calcValue(self, permitT):
+		delay = 0
+		if self.start < permitT:
+			delay = permitT - self.start
+		return delay*self.weight*self.pressureWeight, delay+self.end
 
 	def setSchedule(self, start, end, stageIdx):
 		self.schedStart = start
