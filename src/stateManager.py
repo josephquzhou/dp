@@ -80,7 +80,6 @@ class StateManager():
 			for j in range(len(self.numJob)):
 				# create a newstate from parentstate
 				stateList = parentState.stateList[:]
-				# stateList = list(parentState.stateList)
 				if stateList[j] == self.numJob[j]:
 					continue
 				stateList[j] += 1
@@ -93,7 +92,9 @@ class StateManager():
 					continue
 				stateId = self.genStateId(stateList)
 				if stateId in stateSet:
-					stateDict[stateId].addParentState(stage,connList,parentState,job)
+					existState = stateDict[stateId]
+					existState.addParentState(stage,connList,parentState,job)
+					# existState.updateVal(self)
 				else:
 					newState= State.State(stateId, stateList, parentState.jobs.copy())
 					newState.addParentState(stage,connList,parentState,job)
@@ -154,7 +155,6 @@ class StateManager():
 			retval += " parent_states:"
 			for connIdx in sorted(state.units.keys()):
 				retval += ' {'+ str(connIdx) + ': ' + str(state.units[connIdx].pState)+'}'
-		# sched = []
 		pstages = []
 		vals = []
 		ends = []
@@ -162,8 +162,6 @@ class StateManager():
 		jobs = []
 		for connIdx in sorted(state.units):
 			unit = state.units[connIdx]
-			# sched.append(unit.schedule)
-			# sched2.append(unit.schedule2)
 			pstages.append(unit.pStageId)
 			vals.append(unit.value)
 			ends.append(unit.ends[unit.job.conn.idx])   #?
@@ -173,9 +171,7 @@ class StateManager():
 			else:
 				jobs.append(-1)
 				stages.append(-1)
-		# retval += ' sched:'+str(sched)
 		retval += ' pstages:'+str(pstages)
-		# retval += ' sched2:'+str(sched2)
 		retval += ' vals:'+str(vals)
 		retval += ' ends:'+str(ends)
 		retval += ' stages:'+str(stages)

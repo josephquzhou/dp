@@ -17,8 +17,14 @@ class DyProg():
 		self.NumJob = data['job']['NumJob']
 		self.JobStart = data['job']['JobStart']
 		self.JobEnd = data['job']['JobEnd']
-		self.JobWeight = data['job']['Weight']
-		self.JobPressureWeight = data['job']['PressureWeight']
+		if 'Weight' in data['job']:
+			self.JobWeight = data['job']['Weight']
+		else:
+			self.JobWeight = [2]*len(data['job']['JobStart'])
+		if 'PressureWeight' in data['job']:
+			self.JobPressureWeight = data['job']['PressureWeight']
+		else:
+			self.JobPressureWeight= [0.5]*len(data['job']['JobStart'])
 		self.curConn = data['job']['curConn']
 		self.curStage = data['job']['curStage']
 		self.elapse = data['job']['elapse']
