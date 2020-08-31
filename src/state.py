@@ -5,24 +5,25 @@ import random
 random.seed(30)
 
 class StateUnit():
-	def __init__(self, pState, stage=None, stageConnsList=[], job=None):
+	def __init__(self, pState, stage, stageConnsList=[], job=None):
 		self.pState = pState
 		self.stage = stage
 		self.job = job
 
+		# 4 values after updateVal(): 
+		#   self.stageStart, pStageId, value, ends
 		self.stageStart = 0
 		self.value = -1
 		self.pStageId = -1
+		self.ends = {}		# {connIdx: end}
+		for conn in stageConnsList:
+			self.ends[conn.idx] = 0
+
 		self.lock = False
 		self.childUnits = []
-		self.myState = None
+		self.myState = None	# set after the unit added to a state
 
-		self.conns = {}		# {connIdx: connObj}
-		self.ends = {}		# {connIdx: end}
-		# print 'stage:{} stageConnsList:{}'.format(stage.id, stageConnsList)
-		for conn in stageConnsList:
-			self.conns[conn.idx] = conn
-			self.ends[conn.idx] = 0
+
 
 	def setLock(self, childUnit):
 		# del siblings of childUnit
@@ -36,10 +37,9 @@ class StateUnit():
 		pruneSelf = False
 		pruneAllSibs= False
 		# pruneYoungSibs = False
-		unit = self
-		newJob = unit.job 
-		connIdx = newJob.conn.idx
-		connection = unit.conns[connIdx]
+		newJob = self.job 
+		connection = newJob.conn
+		connIdx = connection.idx
 		nLinks = 0
 		# special case for init state (e.g. [0,0,0])
 		if pState.id == 0:
@@ -51,13 +51,12 @@ class StateUnit():
 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 			# 	self.stateList, permitT, pState.stateStages[curConnIdx].id, stage.id)
 			value, end = newJob.calcValue(permitT)
-			unit.stage = stage
-			unit.stageStart = stageStart
+			self.stageStart = stageStart
 			if curStageId == stageId:
-				unit.ends = pState.units[curStageId].ends.copy()
-			unit.ends[connIdx] = end
-			unit.value = value
-			unit.pStageId = curStageId
+				self.ends = pState.units[curStageId].ends.copy()
+			self.ends[connIdx] = end
+			self.value = value
+			self.pStageId = curStageId
 			# max-green heuristic
 			if end > stageStart + stage.max:
 				# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
@@ -71,17 +70,15 @@ class StateUnit():
 			# elif curConnIdx != stageId and end < stage.min - elapse:
 			# 	print '   stage-seq - {}-({})>{} job_end:{} < stage_start:{} + stage_min:{}'.format(
 			# 		pState.stateList,stageId,self.stateList,end,
-			# 		unit.stageStart,stage.min)
+			# 		self.stageStart,stage.min)
 			# 	pruneYoungSibs = True
 			nLinks += 1
-
 		# normal case
 		else:
 			minVal = sys.maxint
 			minIdx = sys.maxint
 			minEnd = 0
 			minPermitT = 0
-			minStage = None
 			minStageStart = 0
 			# for psIdx in sorted(pState.pUnits.keys()): 
 			for psIdx in pState.units: 
@@ -110,20 +107,19 @@ class StateUnit():
 					minIdx =  psIdx
 					minEnd = end
 					minPermitT = permitT
-					minStage = stage
+					# minStage = stage
 					minStageStart = stageStart
 				nLinks += 1
 			if minVal < sys.maxint:
-				unit.stage = minStage
-				unit.stageStart = minStageStart
-				if minIdx == minStage.id:
-					unit.ends = pState.units[minIdx].ends.copy()
-				unit.ends[connIdx] = minEnd
-				unit.value = minVal
-				unit.pStageId = minIdx
+				self.stageStart = minStageStart
+				if minIdx == self.stage.id:
+					self.ends = pState.units[minIdx].ends.copy()
+				self.ends[connIdx] = minEnd
+				self.value = minVal
+				self.pStageId = minIdx
 				# min-green heuristic: necessary to be here. 
 				# because the same stage cannot gurantee minVal
-				if stageId == minIdx and end < minStageStart + minStage.min:
+				if stageId == minIdx and end < minStageStart + self.stage.min:
 					pruneAllSibs = True
 			else:
 				pruneSelf = True
@@ -183,19 +179,19 @@ class State():
 				stage,connList,job)
 			pState.childStates[stageId] = self
 
-	def removeLinks(self, stageId, linkSelf = False):
-		removeList = []
-		if linkSelf:
-			removeList.append(stageId)
-		else:
-			for idx in self.childStates:
-				if not idx == stageId:
-					removeList.append(idx)
-		for idx in removeList:
-			state = self.childStates[idx]
-			# print '      prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
-			del state.units[idx]
-			del self.childStates[idx]
+	# def removeLinks(self, stageId, linkSelf = False):
+	# 	removeList = []
+	# 	if linkSelf:
+	# 		removeList.append(stageId)
+	# 	else:
+	# 		for idx in self.childStates:
+	# 			if not idx == stageId:
+	# 				removeList.append(idx)
+	# 	for idx in removeList:
+	# 		state = self.childStates[idx]
+	# 		# print '      prune link: {}-({})>{}'.format(self.stateList,idx,state.stateList)
+	# 		del state.units[idx]
+	# 		del self.childStates[idx]
 
 	# def updateVal(self, elapse, curStageId, stageId, pState):
 	# 	pruneSelf = False
