@@ -88,7 +88,7 @@ class DyProg():
 				runDur += time.time() - runS
 		else:
 			runStart = time.time()
-			self.stateManager.exploreStates()
+			total_states, total_links = self.stateManager.exploreStates()
 			# while self.stateManager.hasNewStates():
 				# subtotal, nLinks = self.stateManager.exploreNewStates()
 				# total_states += subtotal
