@@ -39,7 +39,7 @@ class StateManager():
 				if stageId in conn.stages:
 					 stageConns.append(conn)
 			self.stageConnList.append(stageConns)
-		self.jobIdx = 0
+		# self.jobIdx = 0
 		self.stateIdx = 0
 		print 'numJob: ', self.numJob
 		self.initStates(self.curConn,curStage)
@@ -54,14 +54,14 @@ class StateManager():
 		self.states.append(initState)
 		# self.parentStates = self.states[:]
 		self.newStates = self.states[:]
-		self.jobIdx = 0
+		# self.jobIdx = 0
 		self.stateIdx = 0
 
 	def exploreStates(self):
 		total_states = 0
 		total_links = 0
 		while len(self.newStates) > 0:
-			nStates, nLinks = self.genNewStates(self.newStates[:])
+			nStates, nLinks = self.exploreChildStates(self.newStates[:])
 			total_states += nStates
 			total_links += nLinks
 		return total_states, total_links
@@ -83,7 +83,7 @@ class StateManager():
 	# 			self.hasNewStates()
 	# 			return True
 
-	def genNewStates(self,parentStates):
+	def exploreChildStates(self,parentStates):
 		print ''
 		nStateExplored = 0
 		nLinkExplored = 0
@@ -91,9 +91,9 @@ class StateManager():
 		stateSet = set()	#use set() to speed up finding existing state
 		stateDict = {}		#use dict to speed up grabbing a state
 		for pState in parentStates:
-			# debug
+			# skip states with no unit
 			if len(pState.units) == 0:
-				print '{} has no units.'.format(pState.stateList)
+				# print 'skip {} which has no units.'.format(pState.stateList)
 				continue
 			for j in range(len(self.numJob)):
 				stateList = pState.stateList[:]
@@ -104,7 +104,7 @@ class StateManager():
 				connList = self.stageConnList[j]
 				jobIdx = stateList[j] - 1 
 				job = stage.jobs[jobIdx]
-				# invalid state: key to stage-base opt
+				# invalid state: important to stage-base opt
 				if job in pState.jobs:
 					continue
 
@@ -122,8 +122,10 @@ class StateManager():
 					newState = stateDict[stateId]
 					newState.addUnit(unit)
 				else:
-					newState= State.State(stateId, stateList, pState.jobs.copy())
-					newState.jobs.add(job)
+					newStateJobs = pState.jobs.copy()
+					newStateJobs.add(job)
+					newState= State.State(stateId, stateList, newStateJobs)
+					# newState.jobs.add(job)
 					newState.addUnit(unit)
 
 					nStateExplored += 1
@@ -132,8 +134,8 @@ class StateManager():
 					stateSet.add(stateId)
 					stateDict[stateId] = newState
 
-				self.printState(newState)
-		self.jobIdx += 1
+				# self.printState(newState)
+		# self.jobIdx += 1
 		return nStateExplored, nLinkExplored
 	
 

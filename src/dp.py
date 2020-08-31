@@ -89,10 +89,6 @@ class DyProg():
 		else:
 			runStart = time.time()
 			total_states, total_links = self.stateManager.exploreStates()
-			# while self.stateManager.hasNewStates():
-				# subtotal, nLinks = self.stateManager.exploreNewStates()
-				# total_states += subtotal
-				# total_links += nLinks	
 			runDur = time.time() - runStart
 		print 'total jobs: {}   total conns: {}'.format(sum(self.NumJob), len(self.conns))
 		print 'total explored states: {}     links: {}'.format(total_states, total_links)

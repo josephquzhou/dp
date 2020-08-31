@@ -135,7 +135,6 @@ class State():
 		self.stateList = stateList
 		self.jobs = jobs
 
-		self.childStates = {}	# {stageId: cState}
 		self.units = {} 		# {stageId: StateUnit object}
 
 	# def __eq__(self, other): 
@@ -158,7 +157,6 @@ class State():
 
 		unit.myState = self
 		self.units[stageId] = unit
-		pState.childStates[stageId] = self
 		pState.units[pStageId].childUnits.append(unit)
 		#debug
 		# if len(pState.units[pStageId].childUnits) > 1:
@@ -166,10 +164,7 @@ class State():
 		# 		len(pState.units[pStageId].childUnits))
 
 	def delUnit(self,unit):
-		pState = unit.pState 
 		stageId = unit.stage.id
-
-		del pState.childStates[stageId]
 		del self.units[stageId]
 
 	def addParentState(self, stage, connList, pState,job=None):
