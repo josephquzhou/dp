@@ -23,10 +23,11 @@ class Stage():
 		self.jobs.sort(key=lambda x: x.start)
 		# print self.printJobs()
 
-	def getPermitTime(self, elapse, pState, pStageId, stageId, conn, firstPhase=False):
+	def getPermitTime(self, elapse, pUnit, stageId, conn, firstPhase=False):
 		# print '    JJJJJ: cIdx:{} pState.ends:{}'.format(connIdx,pState.pUnits[pStageId].ends)
-		ppUnit = pState.units[pStageId]
-		pStage = ppUnit.stage
+		# pUnit = pState.units[pStageId]
+		pStage = pUnit.stage
+		pStageId = pStage.id
 		stage = None
 		connIdx = conn.idx
 		# same stage: 
@@ -35,18 +36,18 @@ class Stage():
 				t = 0
 				stageStart = -elapse
 			# elif connIdx == pConnIdx:
-			# 	t = ppUnit.ends[pConnIdx]
+			# 	t = pUnit.ends[pConnIdx]
 			else:
 				# different conns belong to the same stage
 				# if connIdx in pState.pUnits.keys():
 				# 	t = pState.pUnits[stageId].end
 				# else:
-				# 	t = ppUnit.stageStart + pStage.startup
-				if ppUnit.ends[connIdx] == 0:
-					t = ppUnit.stageStart + pStage.startup
+				# 	t = pUnit.stageStart + pStage.startup
+				if pUnit.ends[connIdx] == 0:
+					t = pUnit.stageStart + pStage.startup
 				else:
-					t = ppUnit.ends[connIdx]
-				stageStart = ppUnit.stageStart
+					t = pUnit.ends[connIdx]
+				stageStart = pUnit.stageStart
 			stage = pStage
 		# diff stages: 1) connIdx in cStage and nStage (no clearance time) 2) others
 		else:
@@ -62,10 +63,10 @@ class Stage():
 					t = max(0, cStage.min - elapse) + cStage.clearance
 				else:
 					jobEnd = 0
-					for end in ppUnit.ends.values():
+					for end in pUnit.ends.values():
 						if end > jobEnd:
 							jobEnd = end
-					t = max(jobEnd, ppUnit.stageStart + cStage.min) + cStage.clearance
+					t = max(jobEnd, pUnit.stageStart + cStage.min) + cStage.clearance
 				while not stageId == nStage.id: 
 				# while not conn in stage.conns:
 					t += nStage.min + nStage.clearance

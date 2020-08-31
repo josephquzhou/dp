@@ -43,9 +43,10 @@ class StateUnit():
 		nLinks = 0
 		# special case for init state (e.g. [0,0,0])
 		if pState.id == 0:
-			pStage = pState.units[curStageId].stage
+			pUnit = pState.units[curStageId]
+			pStage = pUnit.stage
 			permitT, stage, stageStart = pStage.getPermitTime(
-				elapse, pState, curStageId,
+				elapse, pUnit,
 				stageId, connection, True)
 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 			# 	self.stateList, permitT, pState.stateStages[curConnIdx].id, stage.id)
@@ -89,7 +90,7 @@ class StateUnit():
 					continue
 				pStage = pUnit.stage
 				permitT, stage, stageStart = pStage.getPermitTime(
-					0, pState, psIdx, 
+					0, pUnit,
 					stageId,
 					connection)
 				# print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
