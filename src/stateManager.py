@@ -17,7 +17,7 @@ class StateManager():
 		self.stages = {}    # {id, stageObj}
 		self.numJob = []	# num_of_jobs in non-empty each conn (e.g. [2,2,3])
 		self.numJobBounds = []	# numJob+[1], used to gen state-id
-		self.stageConnList = []	# [connObj1, connObj2, ...] with numJob, it's used to gen newState
+		self.stageConnList = []	# [[connObj1, connObj2, ...],[..],..] with numJob, it's used to gen newState
 		self.stageList = []
 		# init self.nJobs, self.stages
 		for connIdx in sorted(conns):
@@ -28,17 +28,23 @@ class StateManager():
 					self.stages[stage.id] = stage
 					stage.initJobs()
 		# init self.numJob, numJobBounds, stageList, stageConnList	
-		for stageId in sorted(self.stages):
-			stage = self.stages[stageId]
+		stage = curStage
+		for i in range(len(self.stages)):
+			# stage = curStage
+			while not stage.id in self.stages:
+				stage = stage.nextStage
+		# for stageId in sorted(self.stages):
+		# 	stage = self.stages[stageId]
 			jobLen = len(stage.jobs)
 			self.numJob.append(jobLen)
 			self.numJobBounds.append(jobLen+1)
 			self.stageList.append(stage)
 			stageConns = []
 			for conn in conns.values():
-				if stageId in conn.stages:
+				if stage.id in conn.stages:
 					 stageConns.append(conn)
 			self.stageConnList.append(stageConns)
+			stage = stage.nextStage
 		# self.jobIdx = 0
 		self.stateIdx = 0
 		print 'numJob: ', self.numJob
@@ -48,7 +54,7 @@ class StateManager():
 		self.states[:] = []
 		# create initial state (e.g. [0,0,0])
 		initState = State.State(0, [0]*len(self.numJob))
-		idx = self.stageList.index(curStage)
+		idx = self.stageList.index(curStage) #??
 		initState.units[curStage.id] = State.StateUnit(
 			None,curStage, self.stageConnList[idx],None)
 		self.states.append(initState)
@@ -115,7 +121,7 @@ class StateManager():
 					continue
 				elif pruneAllSibs:
 					pStageId = unit.pStageId
-					pState.units[pStageId].setLock(unit)
+					pState.units[pStageId].setLockFor(unit)
 				nLinkExplored += nLinks
 				stateId = self.genStateId(stateList)
 				if stateId in stateSet:

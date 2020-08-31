@@ -25,7 +25,7 @@ class StateUnit():
 
 
 
-	def setLock(self, childUnit):
+	def setLockFor(self, childUnit):
 		# del siblings of childUnit
 		for cUnit in self.childUnits:
 			if not cUnit == childUnit:
@@ -120,6 +120,7 @@ class StateUnit():
 				# min-green heuristic: necessary to be here. 
 				# because the same stage cannot gurantee minVal
 				if stageId == minIdx and end < minStageStart + self.stage.min:
+				# if end < minStageStart + self.stage.min:
 					pruneAllSibs = True
 			else:
 				pruneSelf = True
