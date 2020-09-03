@@ -31,7 +31,7 @@ class Stage():
 		stage = None
 		connIdx = conn.idx
 		# same stage: 
-		if stageId == pStageId:
+		if stageId == pStageId and not pUnit.maxout:
 			if firstPhase:
 				t = 0
 				stageStart = -elapse
@@ -67,11 +67,15 @@ class Stage():
 						if end > jobEnd:
 							jobEnd = end
 					t = max(jobEnd, pUnit.stageStart + cStage.min) + cStage.clearance
+					# t = min(pUnit.stageStart+cStage.max, max(jobEnd, pUnit.stageStart + cStage.min)) + cStage.clearance
 				while not stageId == nStage.id: 
 				# while not conn in stage.conns:
 					t += nStage.min + nStage.clearance
 					nStage = nStage.getNextStage()
 				stage = nStage
+				# temp hack to match surtrac
+				# if pUnit.maxout:
+				# 	t += pUnit.maxoutVal
 				stageStart = t
 				t += stage.startup
 		# print 't:{} stage:{} stageStart:{}'.format(t,stage.id,stageStart)

@@ -15,7 +15,7 @@ class StateManager():
 		# for stage-based opt
 		self.nJobs = 0		# total number of unique jobs
 		self.stages = {}    # {id, stageObj}
-		self.numJob = []	# num_of_jobs in non-empty each conn (e.g. [2,2,3])
+		self.numJob = []	# num_of_jobs of non-empty stages in scheduling sequence (e.g. [2,2,3])
 		self.numJobBounds = []	# numJob+[1], used to gen state-id
 		self.stageConnList = []	# [[connObj1, connObj2, ...],[..],..] with numJob, it's used to gen newState
 		self.stageList = []
@@ -30,11 +30,8 @@ class StateManager():
 		# init self.numJob, numJobBounds, stageList, stageConnList	
 		stage = curStage
 		for i in range(len(self.stages)):
-			# stage = curStage
 			while not stage.id in self.stages:
 				stage = stage.nextStage
-		# for stageId in sorted(self.stages):
-		# 	stage = self.stages[stageId]
 			jobLen = len(stage.jobs)
 			self.numJob.append(jobLen)
 			self.numJobBounds.append(jobLen+1)
@@ -115,8 +112,10 @@ class StateManager():
 					continue
 
 				unit = State.StateUnit(pState,stage,connList,job)
+				print '    new unit: {} -({})> {} {}'.format(pState.stateList, len(pState.units), stateList, unit.stage.id)
 				pruneSelf,pruneAllSibs,nLinks = unit.updateVal(self.elapse, self.curStageId, 
 					stage.id, pState)
+				print '    after updateVale: stage.id:{} {} {}'.format(stage.id, pruneSelf, pruneAllSibs)
 				if pruneSelf:
 					continue
 				elif pruneAllSibs:
@@ -140,7 +139,7 @@ class StateManager():
 					stateSet.add(stateId)
 					stateDict[stateId] = newState
 
-				# self.printState(newState)
+				self.printState(newState)
 		# self.jobIdx += 1
 		return nStateExplored, nLinkExplored
 	
@@ -200,11 +199,13 @@ class StateManager():
 		ends = []
 		stages = []
 		jobs = []
+		locks = []
 		for connIdx in sorted(state.units):
 			unit = state.units[connIdx]
 			pstages.append(unit.pStageId)
 			vals.append(unit.value)
 			ends.append(unit.ends[unit.job.conn.idx])   #?
+			locks.append(unit.lock)
 			if unit.job:
 				jobs.append(unit.job.id)
 				stages.append(unit.stage.id)
@@ -216,5 +217,6 @@ class StateManager():
 		retval += ' vals:'+str(vals)
 		retval += ' ends:'+str(ends)
 		retval += ' jobs:'+str(jobs)
+		retval += ' locaks:'+str(locks)
 		print retval
 

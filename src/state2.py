@@ -65,10 +65,11 @@ class State(object):
 					0,cIdx, connection, True)
 				# print '   JOE - state:{}->{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
 				# 	self.stateList, permitT, stageStart, pState.stateStages[cIdx].id, stage.id)
-				value, end = newJob.calcValue(permitT)
+				value, start,end = newJob.calcValue(permitT)
 
 				# max-green constraint
-				if end > stageStart + stage.max:
+				if start > stageStart + stage.max:
+				# if end > stageStart + stage.max:
 					print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 						pState.stateList,cIdx,self.stateList,stage.id,end,
 						stageStart,stage.max)
@@ -103,10 +104,11 @@ class State(object):
 							connection)
 						# print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
 							# pcIdx, self.stateList, permitT, stageStart, pState.stateStages[pcIdx].id, stage.id)
-						value, end = newJob.calcValue(permitT)
+						value, start, end = newJob.calcValue(permitT)
 
 						# max-green constraint
-						if end > stageStart + stage.max:
+						# if end > stageStart + stage.max:
+						if start > stageStart + stage.max:
 							# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 								# pState.stateList,cIdx,self.stateList,stage.id,end,
 								# stageStart,stage.max)

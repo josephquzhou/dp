@@ -17,6 +17,8 @@ def gendata(filename):
 	# data['job'] = genjob1()			# data1.json
 	# data['phase'] = genphase1()
 
+	data['job'] = genjob2()				# data2.json
+
 	# data['job'] = genjob2()
 	# data['phase'] = genphase2()
 
@@ -26,7 +28,7 @@ def gendata(filename):
 
 	# data['job'] = genjob7(23) # data71.json
 	# data['job'] = genjob7(27) # data72.json
-	# data['phase'] = genphaseOrig()
+	data['phase'] = genphaseOrig()
 
  	with open(filename,"w") as outfile:
 		json.dump(data, outfile, sort_keys=True)
@@ -48,12 +50,27 @@ def genjob1():
 	return job
 
 def genjob2():
+	# test max-green
 	job = {}
-	job['NumJob'] = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
-	job['JobStart'] = [0, 168, 15, 55, 0, 111, 161]
-	job['JobEnd'] = [67, 198, 25, 65, 83, 121, 191]
-	job['Weight'] = [4.0, 2.0, 1.0, 1.0, 5.0, 1.0, 2.0]
-	job['PressureWeight'] = [0.4290534031165337, 0.4290534031165337, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663, 0.5709465968834663]
+	njob3 = 10
+	job['NumJob'] = [0, 0, 0, njob3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	job['JobStart'] = []
+	job['JobEnd'] = []
+	job['Count'] = []
+	job['Weight'] = []
+	job['PressureWeight'] = []
+	for n in [njob3]:
+		sst = 0
+		for i in range(n):
+			st = random.randint(sst,sst+3)
+			et = st + 40
+			# et = st + random.randint(10, 30)
+			job['JobStart'].append(st)
+			job['JobEnd'].append(et)
+			job['Count'].append(1.0)
+			job['Weight'].append(1.0)
+			job['PressureWeight'].append(0.5)
+			sst = et
 	job['curConn'] = 3				#current conn
 		# self.curStage = 5
 	job['curStage'] = 0

@@ -22,7 +22,7 @@ class Job():
 		delay = 0
 		if self.start < permitT:
 			delay = permitT - self.start
-		return delay*self.weight*self.pressureWeight, delay+self.end
+		return delay*self.weight*self.pressureWeight, delay+self.start, delay+self.end
 
 	def setSchedule(self, start, end, stageIdx):
 		self.schedStart = start
