@@ -17,7 +17,8 @@ def gendata(filename):
 	# data['job'] = genjob1()			# data1.json
 	# data['phase'] = genphase1()
 
-	data['job'] = genjob2()				# data2.json
+	# data['job'] = genjobE1()				# error1.json
+	data['job'] = genjobE2()
 
 	# data['job'] = genjob2()
 	# data['phase'] = genphase2()
@@ -49,7 +50,7 @@ def genjob1():
 	job['elapse'] = 50
 	return job
 
-def genjob2():
+def genjobE1():
 	# test max-green
 	job = {}
 	njob3 = 10
@@ -71,6 +72,22 @@ def genjob2():
 			job['Weight'].append(1.0)
 			job['PressureWeight'].append(0.5)
 			sst = et
+	job['curConn'] = 3				#current conn
+		# self.curStage = 5
+	job['curStage'] = 0
+		# self.elapse = 0
+	job['elapse'] = 50
+	return job
+
+def genjobE2():
+	# test max-green
+	job = {}
+	job['NumJob'] = [0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+	job['JobStart'] = [0, 100, 300, 400]
+	job['JobEnd'] = [100, 200, 400, 500]
+	job['Count'] = [1.0, 1.0, 1.0, 1.0]
+	job['Weight'] = [1.0, 1.0, 1.0, 1.0]
+	job['PressureWeight'] = [0.5, 0.5, 0.5, 0.5]
 	job['curConn'] = 3				#current conn
 		# self.curStage = 5
 	job['curStage'] = 0
