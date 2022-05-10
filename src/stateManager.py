@@ -98,8 +98,9 @@ class StateManager():
 				unit = State.StateUnit(pState,stage,connList,job)
 				# print '  new unit: {} -({})> {}'.format(pState.stateList, unit.stage.id, stateList)
 				pruneSelf,nLinks = unit.updateVal(self.elapse, self.curStageId, 
-					stage.id, pState)
+					stage, pState)
 				if pruneSelf:
+					# print '   maxout:{}'.format(unit.maxout)
 					continue
 				nLinkExplored += nLinks
 				stateId = self.genStateId(stateList)
@@ -110,7 +111,6 @@ class StateManager():
 					newStateJobs = pState.jobs.copy()
 					newStateJobs.add(job)
 					newState= State.State(stateId, stateList, newStateJobs)
-					# newState.jobs.add(job)
 					newState.addUnit(unit)
 
 					nStateExplored += 1
@@ -119,7 +119,7 @@ class StateManager():
 					stateSet.add(stateId)
 					stateDict[stateId] = newState
 
-				# self.printState(newState)
+				self.printState(newState)
 			#debug
 			# for pUnit in pState.units.values():
 			# 	for cStageId in pUnit.childUnits:
@@ -129,26 +129,29 @@ class StateManager():
 
 		# prune child units
 		# print '\nStart to prune child units'
-		for pState in parentStates:
-			for pUnit in pState.units.values():
-				if pUnit.lock:
-					# print ' pUnit.lock == True {}_{}'.format(pUnit.myState.stateList,pUnit.stage.id)
-					del pUnit.childUnits[pUnit.stage.id]
-					for cUnit in pUnit.childUnits.values():
-						# print '  prune ... min-green ... {} {}'.format(cUnit.myState.stateList, cUnit.stage.id)
-						cUnit.myState.delUnit(cUnit)
-				elif len(pUnit.childMinGreens) > 0:
-					# print ' pUnit.childMinGreens = {} {}_{}'.format(pUnit.childMinGreens, pUnit.myState.stateList,pUnit.stage.id)
-					nStage = pUnit.stage
-					while not nStage.id in pUnit.childMinGreens:
-						pUnit.childUnits.pop(nStage.id, None)
-						nStage = nStage.getNextStage()
-					del pUnit.childUnits[nStage.id]
-					# prune all downstream siblings
-					for cUnit in pUnit.childUnits.values():
-						# print '  prune ... stage-seq ... {} {}'.format(cUnit.myState.stateList, cUnit.stage.id)
-						cUnit.myState.delUnit(cUnit)
-				# pUnit.childUnits = []
+		# for pState in parentStates:
+		# 	for pUnit in pState.units.values():
+		# 		if pUnit.lock:
+		# 			# print ' pUnit.lock == True {}_{}'.format(pUnit.myState.stateList,pUnit.stage.id)
+		# 			del pUnit.childUnits[pUnit.stage.id]
+		# 			for cUnit in pUnit.childUnits.values():
+		# 				# print '  prune ... min-green ... {} {}'.format(cUnit.myState.stateList, cUnit.stage.id)
+		# 				cUnit.myState.delUnit(cUnit)
+		# 		elif len(pUnit.childMinGreens) > 0:
+		# 			# print ' pUnit.childMinGreens = {} {}_{}'.format(pUnit.childMinGreens, pUnit.myState.stateList,pUnit.stage.id)
+		# 			nStage = pUnit.stage
+		# 			while not nStage.id in pUnit.childMinGreens:
+		# 				pUnit.childUnits.pop(nStage.id, None)
+		# 				nStage = nStage.getNextStage()
+		# 			del pUnit.childUnits[nStage.id]
+		# 			# prune all downstream siblings
+		# 			for cUnit in pUnit.childUnits.values():
+		# 				# print '  prune ... stage-seq ... {} {}'.format(cUnit.myState.stateList, cUnit.stage.id)
+		# 				cUnit.myState.delUnit(cUnit)
+		# 		# debug
+		# 		if len(pUnit.childUnits) > 0:
+		# 			print 'surprise - pUnit.childUnits(len={}) has units!!!'.format(len(pUnit.childUnits))
+		# 			# pUnit.childUnits = []
 
 		# self.jobIdx += 1
 		return nStateExplored, nLinkExplored
@@ -165,31 +168,36 @@ class StateManager():
 		retval = 'state: {} ({:05d}) {}'.format(state.totalVal(),state.id, state)
 		if len(state.units) > 0:
 			retval += " pStates:"
-			for connIdx in sorted(state.units.keys()):
-				retval += ' {'+ str(connIdx) + ': ' + str(state.units[connIdx].pState)+'}'
+			for stageId in sorted(state.units.keys()):
+				retval += ' {'+ str(stageId) + ': ' + str(state.units[stageId].pState)+'}'
 		pstages = []
 		vals = []
 		ends = []
+		allEnds = []
 		stages = []
 		jobs = []
-		locks = []
-		for connIdx in sorted(state.units):
-			unit = state.units[connIdx]
+		conns = []
+		for stageId in sorted(state.units):
+			unit = state.units[stageId]
 			pstages.append(unit.pStageId)
 			vals.append(unit.value)
 			ends.append(unit.ends[unit.job.conn.idx])   #?
-			locks.append(unit.lock)
+			allEnds.append(unit.ends.values())
 			if unit.job:
 				jobs.append(unit.job.id)
 				stages.append(unit.stage.id)
+				conns.append(unit.job.conn.idx)
 			else:
 				jobs.append(-1)
 				stages.append(-1)
+				conns.append(-1)
+
 		retval += ' pstages:'+str(pstages)
 		retval += ' stages:'+str(stages)
 		retval += ' vals:'+str(vals)
 		retval += ' ends:'+str(ends)
+		retval += ' allEnds:'+str(allEnds)
 		retval += ' jobs:'+str(jobs)
-		retval += ' locaks:'+str(locks)
+		retval += ' conns:'+str(conns)
 		print retval
 

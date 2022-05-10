@@ -15,14 +15,18 @@ class StateUnit():
 		self.stageStart = 0
 		self.value = -1
 		self.pStageId = -1
+		self.conns = {}
 		self.ends = {}		# {connIdx: end}
+		self.maxouts = {}
+		self.maxoutVals = {}
 		for conn in stageConnsList:
+			self.conns[conn.idx] = conn
 			self.ends[conn.idx] = 0
-			# self.maxout[conn.idx] = False
-			# self.maxoutVal[conn.idx] = 0
+			self.maxouts[conn.idx] = False
+			self.maxoutVals[conn.idx] = 0
 
-		self.maxout = False
-		self.maxoutVal = 0
+		# self.maxout = False
+		# self.maxoutVal = 0
 
 		# 4 values for min-green and stage-seq prune
 		self.lock = False
@@ -30,34 +34,50 @@ class StateUnit():
 		self.childMinGreens = []	# [cStageId1, cStageId2..]
 		self.myState = None	# set after the unit added to a state
 
-	def updateVal(self, elapse, curStageId, stageId, pState):
+	# def getEnds(self, cStage, conns):
+	# 	ends = {}
+	# 	for conn in conns:
+	# 		end = 0
+	# 		if conn in self.stage.conns:
+	# 			end = self.ends[conn.idx]
+	# 		stage = self.stage
+	# 		while not stage is cStage:
+	# 			if not conn in stage.conns:
+	# 				end = 0
+	# 			stage = stage.getNextStage()
+	# 		ends[conn.idx] = end
+	# 	return ends
+
+	def updateVal(self, elapse, curStageId, stage, pState):
 		pruneSelf = False
 		pruneAllSibs= False
 		# pruneYoungSibs = False
 		newJob = self.job 
 		connection = newJob.conn
 		connIdx = connection.idx
+		stageId = stage.id
 		nLinks = 0
 		# special case for init state (e.g. [0,0,0])
 		if pState.id == 0:
 			pUnit = pState.units[curStageId]
 			pStage = pUnit.stage
-			permitT, stage, stageStart, value, start, end = pStage.getJobTime(
-				elapse, pUnit,
-				stageId, connection, newJob, True)
+			permitT, stage, stageStart, value, start, end, unitEnds = pStage.getJobTime(
+				elapse, pUnit,stageId,
+				connection, newJob, self, True)
 			# print '   JOE - state:{}->{} permitT:{}, stage:{}->{}'.format(pState.stateList,
 			# 	self.stateList, permitT, pState.stateStages[curConnIdx].id, stage.id)
 			self.stageStart = stageStart
-			if curStageId == stageId:
-				self.ends = pState.units[curStageId].ends.copy()
+			# if curStageId == stageId:
+			# 	self.ends = pState.units[curStageId].ends.copy()
+			self.ends = unitEnds
 			self.ends[connIdx] = end
 			self.value = value
 			self.pStageId = curStageId
 			pUnit.childUnits[stage.id] = self
 			# max-green heuristic
 			if end > stageStart + stage.max and start < stageStart + stage.max:
-				self.maxout = True
-				self.maxoutVal = end - (stageStart + stage.max)
+				self.maxouts[connIdx] = True
+				self.maxoutVals[connIdx] = end - (stageStart + stage.max)
 			# if end > stageStart + stage.max:
 				# print '   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
 				# 	pState.stateList,stageId,self.stateList,stage.id,end,
@@ -78,6 +98,7 @@ class StateUnit():
 			minPermitT = 0
 			minStageStart = 0
 			minMaxout = False
+			minUnitEnds = {}
 			for psIdx in pState.units: 
 				pUnit = pState.units[psIdx]
 
@@ -86,17 +107,17 @@ class StateUnit():
 				if pUnit.lock: 
 					continue
 				pStage = pUnit.stage
-				permitT, stage, stageStart, value, start, end = pStage.getJobTime(
-					0, pUnit,
-					stageId,
-					connection, newJob)
-				# print '   JOE - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{}'.format(pState.stateList,
-				# 	psIdx, 'xxx', permitT, stageStart, pStage.id, stage.id)
+				permitT, stage, stageStart, value, start, end, unitEnds = pStage.getJobTime(
+					0, pUnit,stageId,
+					connection, newJob, self)
+				print '   getJobTime - state:{}-({})>{} permitT:{}, stageStart:{} stage:{}->{} value:{}'.format(
+					pState.stateList,
+					psIdx, 'xxx', permitT, stageStart, pStage.id, stage.id, value)
 
 				# max-green heuristic
 				if end > stageStart + stage.max and start < stageStart + stage.max:
-					self.maxout = True
-					self.maxoutVal = end - (stageStart + stage.max)
+					self.maxouts[connIdx] = True
+					self.maxoutVals[connIdx] = end - (stageStart + stage.max)
 					# print '   max-green - {}-({})>{} stage={} job_start:{} > stage_start:{} + stage_max:{}'.format(
 					# 	pState.stateList,stageId,'xxx',stage.id,start,
 					# 	stageStart,stage.max)
@@ -107,24 +128,30 @@ class StateUnit():
 					minEnd = end
 					minPermitT = permitT
 					minStageStart = stageStart
+					minUnitEnds = unitEnds
 				nLinks += 1
 			if minVal < sys.maxint:
+				pUnit = pState.units[minIdx]
 				self.stageStart = minStageStart
-				if minIdx == self.stage.id:
-					self.ends = pState.units[minIdx].ends.copy()
+				# if minIdx == self.stage.id:
+				# 	self.ends = pUnit.ends.copy()
+				# else:
+				# 	self.ends = pUnit.getEnds(stage,self.conns.values())
+				self.ends = minUnitEnds
 				self.ends[connIdx] = minEnd
 				self.value = minVal
 				self.pStageId = minIdx
 
-				pUnit = pState.units[minIdx]
 				pUnit.childUnits[self.stage.id] = self
 				# min-green heuristic: necessary to be here. 
 				# because the same stage cannot gurantee minVal
 				# if not pState.units[minIdx].maxout and stageId == minIdx and end < minStageStart + self.stage.min:
 				# if not pState.units[minIdx].maxout and stageId == minIdx and end < minStageStart + self.stage.min:
 				if end < minStageStart + self.stage.min:
-					if not pUnit.maxout and stageId == minIdx:
-						pUnit.lock = True
+					# not sure pUnit.maxouts[connIdx] is enough?
+					if stageId == minIdx:
+						if not True in pUnit.maxouts.values():
+							pUnit.lock = True
 					elif stageId != minIdx:
 						pUnit.childMinGreens.append(self.stage.id)
 			else:

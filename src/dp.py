@@ -90,7 +90,14 @@ class DyProg():
 			runStart = time.time()
 			total_states, total_links = self.stateManager.exploreStates()
 			runDur = time.time() - runStart
-		print 'total jobs: {}   total conns: {}'.format(sum(self.NumJob), len(self.conns))
+			print 'NumJob({}): {} connList:{}'.format(
+				sum(self.NumJob),self.NumJob, 
+				self.conns.keys())
+			print 'numJob({}):{} stageList:{}'.format(
+				sum(self.stateManager.numJob),self.stateManager.numJob,
+				[x.id for x in self.stateManager.stageList])
+
+		print 'total jobs: {}  total conns: {}'.format(sum(self.NumJob), len(self.conns))
 		print 'total explored states: {}     links: {}'.format(total_states, total_links)
 		print 'total run duration: {:.3f} milliseconds'.format(runDur*1000)
 

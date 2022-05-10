@@ -44,34 +44,88 @@ class Stage():
 			else:
 				t = pUnit.ends[connIdx]
 			stageStart = pUnit.stageStart
+		unitEnds = pUnit.ends.copy()
 		value, start, end = job.calcValue(t)
 		if start > stageStart + pStage.max:
-			return self.getPermitTimeDiffStage(elapse, pUnit, stageId, conn, job, firstPhase)
-		return t, pStage, stageStart, value, start, end
+			return self.getPermitTimeDiffStage(elapse, pUnit, conn, job, firstPhase)
+		return t, pStage, stageStart, value, start, end, unitEnds
 
-	def getPermitTimeDiffStage(self, elapse, pUnit, stageId, conn, job, firstPhase):
+	def getPermitTimeDiffStage(self, elapse, pUnit, stageId, conn, job, cUnit, firstPhase):
 		# print 'in getPermitTimeDiffStage'
+		# init unitEnds
+		unitEnds = cUnit.ends.copy()	# get the default
+		for conn in cUnit.conns.values():
+			if conn.idx in pUnit.ends: 
+				unitEnds[conn.idx] = pUnit.ends[conn.idx]
 		cStage = pUnit.stage
 		nStage = cStage.getNextStage()
 		if conn in cStage.conns and conn in nStage.conns:
-			###### to-do
-			print ' surprise surprise surprise!!!'
-			print 'pStageId:{} stageId:{} connIdx:{}'.format(cStage.id,stageId,conn.idx)
-			exit()
+			# overlap connection. 
+			# note: it's ok even conn's stage is not nStage ?? 
+			#       I think I will update cUnit's stage
+			print ' pUnit.maxouts[{}]: {}'.format(conn.idx, pUnit.maxouts[conn.idx])
+			print ' cStage - ends:{} stageStart:{}'.format(pUnit.ends, pUnit.stageStart)
+			t = pUnit.ends[conn.idx]
+			stageStart = t
+			stage = nStage
+
+			# for conn in cUnit.conns.values():
+			# 	if conn in cStage.conns:
+			# 		connIdx = conn.idx
+			# 		unitEnds[connIdx] = pUnit.ends[connIdx]
+			# 	else:
+			# 		unitEnds[connIdx] = 0
+
+			# debug
+			if t == 0:
+				print ' surprise surprise surprise!!!'
+				print 'cStageId:{} nStageId:{} connIdx:{}'.format(cStage.id,nStage.id,conn.idx)
+				exit()
 		else:
 			if firstPhase:
 				t = max(0, cStage.min - elapse) + cStage.clearance
 			else:
 				jobEnd = 0
-				for end in pUnit.ends.values():
+				for connIdx, end in pUnit.ends.iteritems():
+					# if end > jobEnd and not pUnit.conns[connIdx] in nStage.conns:
 					if end > jobEnd:
 						jobEnd = end
 				t = max(jobEnd, pUnit.stageStart + cStage.min) + cStage.clearance
+				print '   t:{} jobEnd:{} pUnit.stageStart:{} pUnit.ends:{} cStage.min:{}'.format(t, jobEnd, pUnit.stageStart, pUnit.ends, cStage.min)
 				# t = min(pUnit.stageStart+cStage.max, max(jobEnd, pUnit.stageStart + cStage.min)) + cStage.clearance
+			# print 'stage {} --> stage {}'.format(cStage.id, cUnit.stage.id)
+			# for conn in cUnit.conns.values():
+			# 	if conn in cStage.conns and conn in pUnit.conns.values():
+			# 		unitEnds[conn.idx] = max(pUnit.ends[conn.idx], t+cStage.startup)
+			# 		print '11 unitEnds[{}]={}'.format(conn.idx, unitEnds[conn.idx])
+			# 	else:
+			# 		unitEnds[conn.idx] = 0
+			# 		print '22 unitEnds[{}]={}'.format(conn.idx, unitEnds[conn.idx])
+
 			while not stageId == nStage.id: 
-			# while not conn in stage.conns:
+			# while not conn in nStage.conns:
+				print '   stage {} --> stage {}'.format(cStage.id, nStage.id)
+				for conn in cUnit.conns.values():
+					if conn in nStage.conns:
+						if unitEnds[conn.idx] == 0:
+							unitEnds[conn.idx] = t+nStage.startup
+						print '   33 unitEnds[{}]={}'.format(conn.idx, unitEnds[conn.idx])
+					else:
+						unitEnds[conn.idx] = 0
+						print '   44 unitEnds[{}]={}'.format(conn.idx, unitEnds[conn.idx])
 				t += nStage.min + nStage.clearance
 				nStage = nStage.getNextStage()
+
+			print '   stage {} --> stage {}'.format(cStage.id, nStage.id)
+			for conn in cUnit.conns.values():
+				# if conn in nStage.conns and conn in pUnit.conns.values():
+				if conn in nStage.conns:
+					if unitEnds[conn.idx] == 0:
+						unitEnds[conn.idx] = t+nStage.startup
+					print '   55 unitEnds[{}]={}'.format(conn.idx, unitEnds[conn.idx])
+				else:
+					unitEnds[conn.idx] = 0
+					print '   66 unitEnds[{}]={}'.format(conn.idx, unitEnds[conn.idx])
 			stage = nStage
 			# temp hack to match surtrac
 			# if pUnit.maxout:
@@ -79,18 +133,19 @@ class Stage():
 			stageStart = t
 			t += stage.startup
 		value, start, end = job.calcValue(t)
-		return t, stage, stageStart, value, start, end
+		return t, stage, stageStart, value, start, end, unitEnds
 
-	def getJobTime(self, elapse, pUnit, stageId, conn, job, firstPhase=False):
+	def getJobTime(self, elapse, pUnit, stageId, conn, job, cUnit, firstPhase=False):
 		pStage = pUnit.stage
 		pStageId = pStage.id
 		stage = None
 		connIdx = conn.idx
 		# same stage: 
-		if stageId == pUnit.stage.id and not pUnit.maxout:
+		if stageId == pUnit.stage.id and not pUnit.maxouts[connIdx]:
+		# if conn in pUnit.stage.conns and not pUnit.maxouts[connIdx]:
 			return self.getPermitTimeSameStage(elapse, pUnit, stageId, conn, job, firstPhase)
 		else:
-			return self.getPermitTimeDiffStage(elapse, pUnit, stageId, conn, job, firstPhase)
+			return self.getPermitTimeDiffStage(elapse, pUnit, stageId, conn, job, cUnit, firstPhase)
 
 	# def getPermitTimeOld(self, elapse, pUnit, stageId, conn, firstPhase=False):
 	# 	# print '    JJJJJ: cIdx:{} pState.ends:{}'.format(connIdx,pState.pUnits[pStageId].ends)

@@ -8,8 +8,7 @@ data = {}
 
 def gendata(filename):
 	global data
-	data['job'] = genjob1()			# data00.json (orig)
-	data['phase'] = genphaseOrig()
+	# data['job'] = genjob1()			# data00.json (orig)
 
 	# data['job'] = genjob1()		# data01.json: jobs (connIdx=10) shows in two stages
 	# data['phase'] = genphase3()
@@ -18,7 +17,7 @@ def gendata(filename):
 	# data['phase'] = genphase1()
 
 	# data['job'] = genjobE1()				# error1.json
-	data['job'] = genjobE2()
+	# data['job'] = genjobE2()				# error2.json
 
 	# data['job'] = genjob2()
 	# data['phase'] = genphase2()
@@ -29,7 +28,14 @@ def gendata(filename):
 
 	# data['job'] = genjob7(23) # data71.json
 	# data['job'] = genjob7(27) # data72.json
-	data['phase'] = genphaseOrig()
+
+	data['job'] = genjob4(6)		# data41.json
+	data['phase'] = genphase4()		# data41.json
+
+	# data['job'] = genjob5(6)		# data51.json
+	# data['phase'] = genphase5()	# data51.json
+
+	# data['phase'] = genphaseOrig()
 
  	with open(filename,"w") as outfile:
 		json.dump(data, outfile, sort_keys=True)
@@ -195,6 +201,70 @@ def genjob6(n):
 	job['elapse'] = 50
 	return job
 
+def genjob4(n):
+	job = {}
+	njob3 = random.randint(2,n)
+	njob5 = random.randint(2,n)
+	njob6 = random.randint(2,n/3)
+	njob9 = random.randint(2,n/3)
+	njob10 = random.randint(2,n)
+
+	job['NumJob'] = [0, 0, 0, njob3, 0, njob5, njob6, 0, 0, njob9, njob10, 0, 0]
+	job['JobStart'] = []
+	job['JobEnd'] = []
+	job['Count'] = []
+	job['Weight'] = []
+	job['PressureWeight'] = []
+	for n in [njob3,njob5,njob6,njob9,njob10]:
+		sst = 0
+		for i in range(n):
+			st = random.randint(sst,sst+3)
+			et = st + random.randint(10, 23) # stage 1's max = 43
+			job['JobStart'].append(st)
+			job['JobEnd'].append(et)
+			job['Count'].append(2.0)
+			job['Weight'].append(2.0)
+			job['PressureWeight'].append(0.5)
+			sst = et
+	job['curConn'] = 3				#current conn
+	job['curStage'] = 0
+	job['elapse'] = 50
+	return job
+
+
+def genjob5(n):
+	job = {}
+	njob2 = random.randint(2,n/3)
+	njob3 = random.randint(2,n)
+	njob5 = random.randint(2,n)
+	njob6 = random.randint(2,n/3)
+	njob9 = random.randint(2,n/3)
+	njob10 = random.randint(2,n)
+
+	job['NumJob'] = [0, 0, njob2, njob3, 0, njob5, njob6, 0, 0, njob9, njob10, 0, 0]
+	job['JobStart'] = []
+	job['JobEnd'] = []
+	job['Count'] = []
+	job['Weight'] = []
+	job['PressureWeight'] = []
+	for n in [njob2,njob3,njob5,njob6,njob9,njob10]:
+		sst = 0
+		for i in range(n):
+			st = random.randint(sst,sst+3)
+			et = st + random.randint(10, 23) # stage 1's max = 43
+			job['JobStart'].append(st)
+			job['JobEnd'].append(et)
+			job['Count'].append(2.0)
+			job['Weight'].append(2.0)
+			job['PressureWeight'].append(0.5)
+			sst = et
+	job['curConn'] = 3				#current conn
+		# self.curStage = 5
+	job['curStage'] = 0
+		# self.elapse = 0
+	job['elapse'] = 50
+	return job
+
 #######################################################
 
 def genphase0():
@@ -250,6 +320,32 @@ def genphase3():
 	phase['startups'] = [20, 20, 20, 20, 20, 20]
 	phase['setups'] = [60, 0, 0, 60, 0, 60]
 	phase['skips'] = [False, True, True, False, True, False]
+	phase['stageOrder'] = [1,2,3,4,5,0]
+	return phase
+
+def genphase4():
+	# 4 stages: 0,1,2,4
+	phase = {}
+	phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
+	phase['mins'] = [23, 23, 0, 100, 23, 50]
+	phase['maxs'] = [43,43,10,600,43,300]
+	phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
+	phase['startups'] = [20, 20, 20, 20, 20, 20]
+	phase['setups'] = [60, 60, 0, 60, 60, 60]
+	phase['skips'] = [False, False, True, False, True, False]
+	phase['stageOrder'] = [1,2,3,4,5,0]
+	return phase
+
+def genphase5():
+	# 5 stages: 0,1,2,4,5
+	phase = {}
+	phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
+	phase['mins'] = [23, 23, 0, 100, 23, 50]
+	phase['maxs'] = [43,43,10,600,43,300]
+	phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
+	phase['startups'] = [20, 20, 20, 20, 20, 20]
+	phase['setups'] = [60, 60, 0, 60, 60, 60]
+	phase['skips'] = [False, False, True, False, False, False]
 	phase['stageOrder'] = [1,2,3,4,5,0]
 	return phase
 
