@@ -11,4 +11,5 @@ main.py
     'python3 src/main.py data/data1.json'
 
 dp.py
-    majoe file
+    major file
+
