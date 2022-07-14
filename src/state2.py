@@ -43,7 +43,8 @@ class State(object):
 
 
     def addParentState(self, cIdx, pState):
-        if not pState in self.parentStates:
+        if not pState.id in self.parentStates:
+        # if not pState in self.parentStates:
             self.parentStates[cIdx] = pState
             pState.childStates[cIdx] = self
 
@@ -54,7 +55,7 @@ class State(object):
     # the alg complexity is the same as in xiao-feng's paper
     def updateVals(self, elapse, curConnIdx, connObjList):
         total_links = 0
-        for cIdx, pState in self.parentStates.iteritems():
+        for cIdx, pState in self.parentStates.items():
             connection = connObjList[cIdx]
             jobIdx = self.stateList[cIdx] - 1
             newJob = connection.jobs[jobIdx]

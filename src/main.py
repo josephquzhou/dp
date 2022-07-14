@@ -3,8 +3,11 @@ import json
 import dp
 import cProfile
 import stateManager as StateManger
-# from guppy import hpy
-# h = hpy()
+
+# usage:
+#        python3 src/main.py data/data1.json
+#        python3 src/main.py true data/data1.json
+# note: 'true' to switch using old dp 
 
 old = False
 if len(sys.argv) == 3:
