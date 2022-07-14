@@ -363,7 +363,7 @@ def genphaseOrig():
 
 if __name__ == "__main__":
 	if len(sys.argv) < 2:
-		print 'a data file name has to be specified.'
+		print('a data file name has to be specified.')
 		exit()
 	filename = sys.argv[1]
 	gendata(filename)

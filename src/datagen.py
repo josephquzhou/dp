@@ -7,114 +7,114 @@ random.seed(30)
 data = {}
 
 def gendata(filename):
-	global data
-	# data['job'] = genjob1()
-	# data['phase'] = genphase1()
+    global data
+    # data['job'] = genjob1()
+    # data['phase'] = genphase1()
 
-	# data['job'] = genjob2()
-	# data['phase'] = genphase2()
+    # data['job'] = genjob2()
+    # data['phase'] = genphase2()
 
-	data['job'] = genjob3(30)
-	# data['job'] = genjob3(10)
-	data['phase'] = genphase3()
+    data['job'] = genjob3(30)
+    # data['job'] = genjob3(10)
+    data['phase'] = genphase3()
 
- 	with open(filename,"w") as outfile:
-		json.dump(data, outfile, sort_keys=True, indent=4)
+    with open(filename,"w") as outfile:
+        json.dump(data, outfile, sort_keys=True, indent=4)
 
 def genjob1():
-	job = {}
-	job['NumJob'] = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
-	job['JobStart'] = [0, 168, 15, 55, 0, 111, 161]
-	job['JobEnd'] = [67, 198, 25, 65, 83, 121, 191]
-	job['curConn'] = 3				#current conn
-		# self.curStage = 5
-	job['curStage'] = 0
-		# self.elapse = 0
-	job['elapse'] = 50
-	return job
+    job = {}
+    job['NumJob'] = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
+    job['JobStart'] = [0, 168, 15, 55, 0, 111, 161]
+    job['JobEnd'] = [67, 198, 25, 65, 83, 121, 191]
+    job['curConn'] = 3              #current conn
+        # self.curStage = 5
+    job['curStage'] = 0
+        # self.elapse = 0
+    job['elapse'] = 50
+    return job
 
 def genjob2():
-	job = {}
-	job['NumJob'] = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
-	job['JobStart'] = [0, 168, 15, 55, 0, 111, 161]
-	job['JobEnd'] = [67, 198, 25, 65, 83, 121, 191]
-	job['curConn'] = 3				#current conn
-		# self.curStage = 5
-	job['curStage'] = 0
-		# self.elapse = 0
-	job['elapse'] = 50
-	return job
+    job = {}
+    job['NumJob'] = [0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 3, 0, 0]
+    job['JobStart'] = [0, 168, 15, 55, 0, 111, 161]
+    job['JobEnd'] = [67, 198, 25, 65, 83, 121, 191]
+    job['curConn'] = 3              #current conn
+        # self.curStage = 5
+    job['curStage'] = 0
+        # self.elapse = 0
+    job['elapse'] = 50
+    return job
 
 def genjob3(n):
-	job = {}
-	njob3 = random.randint(2,n)
-	njob6 = random.randint(2,n)
-	njob9 = random.randint(2,n)
-	njob10 = random.randint(2,n)
-	njob12 = random.randint(2,n)
+    job = {}
+    njob3 = random.randint(2,n)
+    njob6 = random.randint(2,n)
+    njob9 = random.randint(2,n)
+    njob10 = random.randint(2,n)
+    njob12 = random.randint(2,n)
 
-	job['NumJob'] = [0, 0, 0, njob3, 0, 0, njob6, 0, 0, njob9, njob10, 0, njob12]
-	job['JobStart'] = []
-	job['JobEnd'] = []
-	for n in [njob3,njob6,njob9,njob10,njob12]:
-		sst = 0
-		for i in range(n):
-			st = random.randint(sst,sst+3)
-			et = st + random.randint(10, 23) # stage 1's max = 43
-			# et = st + random.randint(10, 30)
-			job['JobStart'].append(st)
-			job['JobEnd'].append(et)
-			sst = et
-	job['curConn'] = 3				#current conn
-		# self.curStage = 5
-	job['curStage'] = 0
-		# self.elapse = 0
-	job['elapse'] = 50
-	return job
+    job['NumJob'] = [0, 0, 0, njob3, 0, 0, njob6, 0, 0, njob9, njob10, 0, njob12]
+    job['JobStart'] = []
+    job['JobEnd'] = []
+    for n in [njob3,njob6,njob9,njob10,njob12]:
+        sst = 0
+        for i in range(n):
+            st = random.randint(sst,sst+3)
+            et = st + random.randint(10, 23) # stage 1's max = 43
+            # et = st + random.randint(10, 30)
+            job['JobStart'].append(st)
+            job['JobEnd'].append(et)
+            sst = et
+    job['curConn'] = 3              #current conn
+        # self.curStage = 5
+    job['curStage'] = 0
+        # self.elapse = 0
+    job['elapse'] = 50
+    return job
 
 def genphase1():
-	# change 1: decrease stage 4's max from 600 to 122
-	phase = {}
-	phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
-	phase['mins'] = [23, 0, 0, 100, 0, 50]
-	phase['maxs'] = [43,10,10,122,10,300]
-	# phase['maxs'] = [43,10,10,600,10,300]
-	phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
-	phase['startups'] = [20, 20, 20, 20, 20, 20]
-	phase['setups'] = [60, 0, 0, 60, 0, 60]
-	phase['skips'] = [False, True, True, False, True, False]
-	phase['stageOrder'] = [1,2,3,4,5,0]
-	return phase
+    # change 1: decrease stage 4's max from 600 to 122
+    phase = {}
+    phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
+    phase['mins'] = [23, 0, 0, 100, 0, 50]
+    phase['maxs'] = [43,10,10,122,10,300]
+    # phase['maxs'] = [43,10,10,600,10,300]
+    phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
+    phase['startups'] = [20, 20, 20, 20, 20, 20]
+    phase['setups'] = [60, 0, 0, 60, 0, 60]
+    phase['skips'] = [False, True, True, False, True, False]
+    phase['stageOrder'] = [1,2,3,4,5,0]
+    return phase
 
 def genphase2():
-	# change 1: decrease stage 0's max from 300 to 110
-	phase = {}
-	phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
-	phase['mins'] = [23, 0, 0, 100, 0, 50]
-	phase['maxs'] = [43,10,10,600,10,110] 
-	# phase['maxs'] = [43,10,10,600,10,300] 
-	phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
-	phase['startups'] = [20, 20, 20, 20, 20, 20]
-	phase['setups'] = [60, 0, 0, 60, 0, 60]
-	phase['skips'] = [False, True, True, False, True, False]
-	phase['stageOrder'] = [1,2,3,4,5,0]
-	return phase
+    # change 1: decrease stage 0's max from 300 to 110
+    phase = {}
+    phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
+    phase['mins'] = [23, 0, 0, 100, 0, 50]
+    phase['maxs'] = [43,10,10,600,10,110] 
+    # phase['maxs'] = [43,10,10,600,10,300] 
+    phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
+    phase['startups'] = [20, 20, 20, 20, 20, 20]
+    phase['setups'] = [60, 0, 0, 60, 0, 60]
+    phase['skips'] = [False, True, True, False, True, False]
+    phase['stageOrder'] = [1,2,3,4,5,0]
+    return phase
 
 def genphase3():
-	phase = {}
-	phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
-	phase['mins'] = [23, 0, 0, 100, 0, 50]
-	phase['maxs'] = [43,10,10,600,10,300]
-	phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
-	phase['startups'] = [20, 20, 20, 20, 20, 20]
-	phase['setups'] = [60, 0, 0, 60, 0, 60]
-	phase['skips'] = [False, True, True, False, True, False]
-	phase['stageOrder'] = [1,2,3,4,5,0]
-	return phase
+    phase = {}
+    phase['connsList'] = [[9,12],[10,11,12],[6,7,8,9],[6,7,8,10,11],[0,1,2],[3,4,5]]
+    phase['mins'] = [23, 0, 0, 100, 0, 50]
+    phase['maxs'] = [43,10,10,600,10,300]
+    phase['sfrs'] = [0.14, 0.06, 0.08, 0.14, 0.06, 0.06]
+    phase['startups'] = [20, 20, 20, 20, 20, 20]
+    phase['setups'] = [60, 0, 0, 60, 0, 60]
+    phase['skips'] = [False, True, True, False, True, False]
+    phase['stageOrder'] = [1,2,3,4,5,0]
+    return phase
 
 if __name__ == "__main__":
-	if len(sys.argv) < 2:
-		print 'a data file name has to be specified.'
-		exit()
-	filename = sys.argv[1]
-	gendata(filename)
+    if len(sys.argv) < 2:
+        print('a data file name has to be specified.')
+        exit()
+    filename = sys.argv[1]
+    gendata(filename)
