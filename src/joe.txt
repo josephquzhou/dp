@@ -1,0 +1,961 @@
+stage - id:1	min:23	max:43	startup:20	clearance:60	skip:False	connIdxs:[9, 12]
+stage - id:2	min:23	max:43	startup:20	clearance:60	skip:False	connIdxs:[10, 11, 12]
+stage - id:3	min:0	max:10	startup:20	clearance:0	skip:True	connIdxs:[6, 7, 8, 9]
+stage - id:4	min:100	max:600	startup:20	clearance:60	skip:False	connIdxs:[6, 7, 8, 10, 11]
+stage - id:5	min:23	max:43	startup:20	clearance:60	skip:True	connIdxs:[0, 1, 2]
+stage - id:0	min:50	max:300	startup:20	clearance:60	skip:False	connIdxs:[3, 4, 5]
+stageSeq: 1->2
+stageSeq: 2->3
+stageSeq: 3->4
+stageSeq: 4->5
+stageSeq: 5->0
+stageSeq: 0->1
+job - connId:3 id:0 start:3 end:26 dur:23
+job - connId:3 id:1 start:26 end:37 dur:11
+job - connId:3 id:2 start:37 end:58 dur:21
+job - connId:6 id:3 start:2 end:12 dur:10
+job - connId:6 id:4 start:12 end:33 dur:21
+job - connId:10 id:5 start:2 end:24 dur:22
+job - connId:10 id:6 start:24 end:40 dur:16
+job - connId:10 id:7 start:41 end:62 dur:21
+idx: 10 conn - idx:10 #jobs:3 jobIdxs:[5, 6, 7] stageIds:[2, 4]
+idx: 3 conn - idx:3 #jobs:3 jobIdxs:[0, 1, 2] stageIds:[0]
+idx: 6 conn - idx:6 #jobs:2 jobIdxs:[3, 4] stageIds:[3, 4]
+numJob:  [3, 3, 5]
+
+state: 1 (00024) [1, 0, 0] pStates: {0: [0, 0, 0]} pstages:[0] stages:[0] vals:[0.0] ends:[26] allEnds:[[26]] jobs:[0] conns:[3]
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=163
+state: 1 (00006) [0, 1, 0] pStates: {2: [0, 0, 0]} pstages:[0] stages:[2] vals:[161.0] ends:[185] allEnds:[[185]] jobs:[5] conns:[10]
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=163
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=163
+   55 unitEnds[6]=246
+state: 1 (00001) [0, 0, 1] pStates: {4: [0, 0, 0]} pstages:[0] stages:[4] vals:[244.0] ends:[256] allEnds:[[163, 256]] jobs:[3] conns:[6]
+
+   getJobTime - state:[1, 0, 0]-(0)>xxx permitT:26, stageStart:-50 stage:0->0 value:0.0
+state: 2 (00048) [2, 0, 0] pStates: {0: [1, 0, 0]} pstages:[0] stages:[0] vals:[0.0] ends:[37] allEnds:[[37]] jobs:[1] conns:[3]
+   t:86 jobEnd:26 pUnit.stageStart:-50 pUnit.ends:{3: 26} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=189
+   getJobTime - state:[1, 0, 0]-(0)>xxx permitT:189, stageStart:169 stage:0->2 value:187.0
+state: 2 (00030) [1, 1, 0] pStates: {2: [1, 0, 0]} pstages:[0] stages:[2] vals:[187.0] ends:[211] allEnds:[[211]] jobs:[5] conns:[10]
+   t:86 jobEnd:26 pUnit.stageStart:-50 pUnit.ends:{3: 26} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=189
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=189
+   55 unitEnds[6]=272
+   getJobTime - state:[1, 0, 0]-(0)>xxx permitT:272, stageStart:252 stage:0->4 value:270.0
+state: 2 (00025) [1, 0, 1] pStates: {4: [1, 0, 0]} pstages:[0] stages:[4] vals:[270.0] ends:[282] allEnds:[[189, 282]] jobs:[3] conns:[6]
+   t:245 jobEnd:185 pUnit.stageStart:143 pUnit.ends:{10: 185} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=425
+   getJobTime - state:[0, 1, 0]-(2)>xxx permitT:425, stageStart:405 stage:2->0 value:422.0
+state: 2 (00030) [1, 1, 0] pStates: {0: [0, 1, 0]} {2: [1, 0, 0]} pstages:[2, 0] stages:[0, 2] vals:[583.0, 187.0] ends:[448, 211] allEnds:[[448], [211]] jobs:[0, 5] conns:[3, 10]
+   getJobTime - state:[0, 1, 0]-(2)>xxx permitT:185, stageStart:143 stage:2->2 value:161.0
+state: 2 (00012) [0, 2, 0] pStates: {2: [0, 1, 0]} pstages:[2] stages:[2] vals:[322.0] ends:[201] allEnds:[[201]] jobs:[6] conns:[10]
+   t:245 jobEnd:185 pUnit.stageStart:143 pUnit.ends:{10: 185} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=185
+   55 unitEnds[6]=265
+   getJobTime - state:[0, 1, 0]-(2)>xxx permitT:265, stageStart:245 stage:2->4 value:263.0
+state: 2 (00007) [0, 1, 1] pStates: {4: [0, 1, 0]} pstages:[2] stages:[4] vals:[424.0] ends:[275] allEnds:[[185, 275]] jobs:[3] conns:[6]
+   t:386 jobEnd:256 pUnit.stageStart:226 pUnit.ends:{10: 163, 6: 256} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=406
+   getJobTime - state:[0, 0, 1]-(4)>xxx permitT:406, stageStart:386 stage:4->0 value:403.0
+state: 2 (00025) [1, 0, 1] pStates: {0: [0, 0, 1]} {4: [1, 0, 0]} pstages:[4, 0] stages:[0, 4] vals:[647.0, 270.0] ends:[429, 282] allEnds:[[429], [189, 282]] jobs:[0, 3] conns:[3, 6]
+   t:386 jobEnd:256 pUnit.stageStart:226 pUnit.ends:{10: 163, 6: 256} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=599
+   getJobTime - state:[0, 0, 1]-(4)>xxx permitT:599, stageStart:579 stage:4->2 value:597.0
+state: 2 (00007) [0, 1, 1] pStates: {2: [0, 0, 1]} {4: [0, 1, 0]} pstages:[4, 2] stages:[2, 4] vals:[841.0, 424.0] ends:[621, 275] allEnds:[[621], [185, 275]] jobs:[5, 3] conns:[10, 6]
+   getJobTime - state:[0, 0, 1]-(4)>xxx permitT:163, stageStart:226 stage:4->4 value:161.0
+state: 2 (00002) [0, 0, 2] pStates: {4: [0, 0, 1]} pstages:[4] stages:[4] vals:[405.0] ends:[185] allEnds:[[185, 256]] jobs:[5] conns:[10]
+
+   getJobTime - state:[2, 0, 0]-(0)>xxx permitT:37, stageStart:-50 stage:0->0 value:0.0
+state: 3 (00072) [3, 0, 0] pStates: {0: [2, 0, 0]} pstages:[0] stages:[0] vals:[0.0] ends:[58] allEnds:[[58]] jobs:[2] conns:[3]
+   t:97 jobEnd:37 pUnit.stageStart:-50 pUnit.ends:{3: 37} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=200
+   getJobTime - state:[2, 0, 0]-(0)>xxx permitT:200, stageStart:180 stage:0->2 value:198.0
+state: 3 (00054) [2, 1, 0] pStates: {2: [2, 0, 0]} pstages:[0] stages:[2] vals:[198.0] ends:[222] allEnds:[[222]] jobs:[5] conns:[10]
+   t:97 jobEnd:37 pUnit.stageStart:-50 pUnit.ends:{3: 37} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=200
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=200
+   55 unitEnds[6]=283
+   getJobTime - state:[2, 0, 0]-(0)>xxx permitT:283, stageStart:263 stage:0->4 value:281.0
+state: 3 (00049) [2, 0, 1] pStates: {4: [2, 0, 0]} pstages:[0] stages:[4] vals:[281.0] ends:[293] allEnds:[[200, 293]] jobs:[3] conns:[6]
+   getJobTime - state:[1, 1, 0]-(0)>xxx permitT:448, stageStart:405 stage:0->0 value:422.0
+   t:271 jobEnd:211 pUnit.stageStart:169 pUnit.ends:{10: 211} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=451
+   getJobTime - state:[1, 1, 0]-(2)>xxx permitT:451, stageStart:431 stage:2->0 value:425.0
+state: 3 (00054) [2, 1, 0] pStates: {0: [1, 1, 0]} {2: [2, 0, 0]} pstages:[2, 0] stages:[0, 2] vals:[612.0, 198.0] ends:[462, 222] allEnds:[[462], [222]] jobs:[1, 5] conns:[3, 10]
+   t:515 jobEnd:448 pUnit.stageStart:405 pUnit.ends:{3: 448} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=618
+   getJobTime - state:[1, 1, 0]-(0)>xxx permitT:618, stageStart:598 stage:0->2 value:594.0
+   getJobTime - state:[1, 1, 0]-(2)>xxx permitT:211, stageStart:169 stage:2->2 value:187.0
+state: 3 (00036) [1, 2, 0] pStates: {2: [1, 1, 0]} pstages:[2] stages:[2] vals:[374.0] ends:[227] allEnds:[[227]] jobs:[6] conns:[10]
+   t:515 jobEnd:448 pUnit.stageStart:405 pUnit.ends:{3: 448} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=618
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=618
+   55 unitEnds[6]=701
+   getJobTime - state:[1, 1, 0]-(0)>xxx permitT:701, stageStart:681 stage:0->4 value:699.0
+   t:271 jobEnd:211 pUnit.stageStart:169 pUnit.ends:{10: 211} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=211
+   55 unitEnds[6]=291
+   getJobTime - state:[1, 1, 0]-(2)>xxx permitT:291, stageStart:271 stage:2->4 value:289.0
+state: 3 (00031) [1, 1, 1] pStates: {4: [1, 1, 0]} pstages:[2] stages:[4] vals:[476.0] ends:[301] allEnds:[[211, 301]] jobs:[3] conns:[6]
+   getJobTime - state:[1, 0, 1]-(0)>xxx permitT:429, stageStart:386 stage:0->0 value:403.0
+   t:412 jobEnd:282 pUnit.stageStart:252 pUnit.ends:{10: 189, 6: 282} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=432
+   getJobTime - state:[1, 0, 1]-(4)>xxx permitT:432, stageStart:412 stage:4->0 value:406.0
+state: 3 (00049) [2, 0, 1] pStates: {0: [1, 0, 1]} {4: [2, 0, 0]} pstages:[4, 0] stages:[0, 4] vals:[676.0, 281.0] ends:[443, 293] allEnds:[[443], [200, 293]] jobs:[1, 3] conns:[3, 6]
+   t:496 jobEnd:429 pUnit.stageStart:386 pUnit.ends:{3: 429} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=599
+   getJobTime - state:[1, 0, 1]-(0)>xxx permitT:599, stageStart:579 stage:0->2 value:597.0
+   t:412 jobEnd:282 pUnit.stageStart:252 pUnit.ends:{10: 189, 6: 282} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=625
+   getJobTime - state:[1, 0, 1]-(4)>xxx permitT:625, stageStart:605 stage:4->2 value:623.0
+state: 3 (00031) [1, 1, 1] pStates: {2: [1, 0, 1]} {4: [1, 1, 0]} pstages:[4, 2] stages:[2, 4] vals:[893.0, 476.0] ends:[647, 301] allEnds:[[647], [211, 301]] jobs:[5, 3] conns:[10, 6]
+   t:496 jobEnd:429 pUnit.stageStart:386 pUnit.ends:{3: 429} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=599
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=599
+   55 unitEnds[6]=682
+   getJobTime - state:[1, 0, 1]-(0)>xxx permitT:682, stageStart:662 stage:0->4 value:680.0
+   getJobTime - state:[1, 0, 1]-(4)>xxx permitT:189, stageStart:252 stage:4->4 value:187.0
+state: 3 (00026) [1, 0, 2] pStates: {4: [1, 0, 1]} pstages:[4] stages:[4] vals:[457.0] ends:[211] allEnds:[[211, 282]] jobs:[5] conns:[10]
+   t:261 jobEnd:201 pUnit.stageStart:143 pUnit.ends:{10: 201} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=441
+   getJobTime - state:[0, 2, 0]-(2)>xxx permitT:441, stageStart:421 stage:2->0 value:438.0
+state: 3 (00036) [1, 2, 0] pStates: {0: [0, 2, 0]} {2: [1, 1, 0]} pstages:[2, 2] stages:[0, 2] vals:[760.0, 374.0] ends:[464, 227] allEnds:[[464], [227]] jobs:[0, 6] conns:[3, 10]
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 201} stageStart:143
+   getJobTime - state:[0, 2, 0]-(2)>xxx permitT:201, stageStart:201 stage:2->4 value:160.0
+state: 3 (00018) [0, 3, 0] pStates: {2: [0, 2, 0]} pstages:[2] stages:[2] vals:[482.0] ends:[222] allEnds:[[222]] jobs:[7] conns:[10]
+   t:261 jobEnd:201 pUnit.stageStart:143 pUnit.ends:{10: 201} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=201
+   55 unitEnds[6]=281
+   getJobTime - state:[0, 2, 0]-(2)>xxx permitT:281, stageStart:261 stage:2->4 value:279.0
+state: 3 (00013) [0, 2, 1] pStates: {4: [0, 2, 0]} pstages:[2] stages:[4] vals:[601.0] ends:[291] allEnds:[[201, 291]] jobs:[3] conns:[6]
+   t:681 jobEnd:621 pUnit.stageStart:579 pUnit.ends:{10: 621} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=861
+   getJobTime - state:[0, 1, 1]-(2)>xxx permitT:861, stageStart:841 stage:2->0 value:858.0
+   t:405 jobEnd:275 pUnit.stageStart:245 pUnit.ends:{10: 185, 6: 275} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=425
+   getJobTime - state:[0, 1, 1]-(4)>xxx permitT:425, stageStart:405 stage:4->0 value:422.0
+state: 3 (00031) [1, 1, 1] pStates: {0: [0, 1, 1]} {2: [1, 0, 1]} {4: [1, 1, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[846.0, 893.0, 476.0] ends:[448, 647, 301] allEnds:[[448], [647], [211, 301]] jobs:[0, 5, 3] conns:[3, 10, 6]
+   getJobTime - state:[0, 1, 1]-(2)>xxx permitT:621, stageStart:579 stage:2->2 value:597.0
+   t:405 jobEnd:275 pUnit.stageStart:245 pUnit.ends:{10: 185, 6: 275} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=618
+   getJobTime - state:[0, 1, 1]-(4)>xxx permitT:618, stageStart:598 stage:4->2 value:594.0
+state: 3 (00013) [0, 2, 1] pStates: {2: [0, 1, 1]} {4: [0, 2, 0]} pstages:[4, 2] stages:[2, 4] vals:[1018.0, 601.0] ends:[634, 291] allEnds:[[634], [201, 291]] jobs:[6, 3] conns:[10, 6]
+   t:386 jobEnd:256 pUnit.stageStart:226 pUnit.ends:{10: 185, 6: 256} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=406
+   getJobTime - state:[0, 0, 2]-(4)>xxx permitT:406, stageStart:386 stage:4->0 value:403.0
+state: 3 (00026) [1, 0, 2] pStates: {0: [0, 0, 2]} {4: [1, 0, 1]} pstages:[4, 4] stages:[0, 4] vals:[808.0, 457.0] ends:[429, 211] allEnds:[[429], [211, 282]] jobs:[0, 5] conns:[3, 10]
+   getJobTime - state:[0, 0, 2]-(4)>xxx permitT:256, stageStart:226 stage:4->4 value:244.0
+state: 3 (00003) [0, 0, 3] pStates: {4: [0, 0, 2]} pstages:[4] stages:[4] vals:[649.0] ends:[277] allEnds:[[185, 277]] jobs:[4] conns:[6]
+
+   t:118 jobEnd:58 pUnit.stageStart:-50 pUnit.ends:{3: 58} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=221
+   getJobTime - state:[3, 0, 0]-(0)>xxx permitT:221, stageStart:201 stage:0->2 value:219.0
+state: 4 (00078) [3, 1, 0] pStates: {2: [3, 0, 0]} pstages:[0] stages:[2] vals:[219.0] ends:[243] allEnds:[[243]] jobs:[5] conns:[10]
+   t:118 jobEnd:58 pUnit.stageStart:-50 pUnit.ends:{3: 58} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=221
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=221
+   55 unitEnds[6]=304
+   getJobTime - state:[3, 0, 0]-(0)>xxx permitT:304, stageStart:284 stage:0->4 value:302.0
+state: 4 (00073) [3, 0, 1] pStates: {4: [3, 0, 0]} pstages:[0] stages:[4] vals:[302.0] ends:[314] allEnds:[[221, 314]] jobs:[3] conns:[6]
+   getJobTime - state:[2, 1, 0]-(0)>xxx permitT:462, stageStart:431 stage:0->0 value:425.0
+   t:282 jobEnd:222 pUnit.stageStart:180 pUnit.ends:{10: 222} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=462
+   getJobTime - state:[2, 1, 0]-(2)>xxx permitT:462, stageStart:442 stage:2->0 value:425.0
+state: 4 (00078) [3, 1, 0] pStates: {0: [2, 1, 0]} {2: [3, 0, 0]} pstages:[2, 0] stages:[0, 2] vals:[623.0, 219.0] ends:[483, 243] allEnds:[[483], [243]] jobs:[2, 5] conns:[3, 10]
+   t:541 jobEnd:462 pUnit.stageStart:431 pUnit.ends:{3: 462} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=644
+   getJobTime - state:[2, 1, 0]-(0)>xxx permitT:644, stageStart:624 stage:0->2 value:620.0
+   getJobTime - state:[2, 1, 0]-(2)>xxx permitT:222, stageStart:180 stage:2->2 value:198.0
+state: 4 (00060) [2, 2, 0] pStates: {2: [2, 1, 0]} pstages:[2] stages:[2] vals:[396.0] ends:[238] allEnds:[[238]] jobs:[6] conns:[10]
+   t:541 jobEnd:462 pUnit.stageStart:431 pUnit.ends:{3: 462} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=644
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=644
+   55 unitEnds[6]=727
+   getJobTime - state:[2, 1, 0]-(0)>xxx permitT:727, stageStart:707 stage:0->4 value:725.0
+   t:282 jobEnd:222 pUnit.stageStart:180 pUnit.ends:{10: 222} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=222
+   55 unitEnds[6]=302
+   getJobTime - state:[2, 1, 0]-(2)>xxx permitT:302, stageStart:282 stage:2->4 value:300.0
+state: 4 (00055) [2, 1, 1] pStates: {4: [2, 1, 0]} pstages:[2] stages:[4] vals:[498.0] ends:[312] allEnds:[[222, 312]] jobs:[3] conns:[6]
+   getJobTime - state:[2, 0, 1]-(0)>xxx permitT:443, stageStart:412 stage:0->0 value:406.0
+   t:423 jobEnd:293 pUnit.stageStart:263 pUnit.ends:{10: 200, 6: 293} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=443
+   getJobTime - state:[2, 0, 1]-(4)>xxx permitT:443, stageStart:423 stage:4->0 value:406.0
+state: 4 (00073) [3, 0, 1] pStates: {0: [2, 0, 1]} {4: [3, 0, 0]} pstages:[4, 0] stages:[0, 4] vals:[687.0, 302.0] ends:[464, 314] allEnds:[[464], [221, 314]] jobs:[2, 3] conns:[3, 6]
+   t:522 jobEnd:443 pUnit.stageStart:412 pUnit.ends:{3: 443} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=625
+   getJobTime - state:[2, 0, 1]-(0)>xxx permitT:625, stageStart:605 stage:0->2 value:623.0
+   t:423 jobEnd:293 pUnit.stageStart:263 pUnit.ends:{10: 200, 6: 293} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=636
+   getJobTime - state:[2, 0, 1]-(4)>xxx permitT:636, stageStart:616 stage:4->2 value:634.0
+state: 4 (00055) [2, 1, 1] pStates: {2: [2, 0, 1]} {4: [2, 1, 0]} pstages:[4, 2] stages:[2, 4] vals:[915.0, 498.0] ends:[658, 312] allEnds:[[658], [222, 312]] jobs:[5, 3] conns:[10, 6]
+   t:522 jobEnd:443 pUnit.stageStart:412 pUnit.ends:{3: 443} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=625
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=625
+   55 unitEnds[6]=708
+   getJobTime - state:[2, 0, 1]-(0)>xxx permitT:708, stageStart:688 stage:0->4 value:706.0
+   getJobTime - state:[2, 0, 1]-(4)>xxx permitT:200, stageStart:263 stage:4->4 value:198.0
+state: 4 (00050) [2, 0, 2] pStates: {4: [2, 0, 1]} pstages:[4] stages:[4] vals:[479.0] ends:[222] allEnds:[[222, 293]] jobs:[5] conns:[10]
+   getJobTime - state:[1, 2, 0]-(0)>xxx permitT:464, stageStart:421 stage:0->0 value:438.0
+   t:287 jobEnd:227 pUnit.stageStart:169 pUnit.ends:{10: 227} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=467
+   getJobTime - state:[1, 2, 0]-(2)>xxx permitT:467, stageStart:447 stage:2->0 value:441.0
+state: 4 (00060) [2, 2, 0] pStates: {0: [1, 2, 0]} {2: [2, 1, 0]} pstages:[2, 2] stages:[0, 2] vals:[815.0, 396.0] ends:[478, 238] allEnds:[[478], [238]] jobs:[1, 6] conns:[3, 10]
+   t:531 jobEnd:464 pUnit.stageStart:421 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=634
+   getJobTime - state:[1, 2, 0]-(0)>xxx permitT:634, stageStart:614 stage:0->2 value:593.0
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 227} stageStart:169
+   getJobTime - state:[1, 2, 0]-(2)>xxx permitT:227, stageStart:227 stage:2->4 value:186.0
+state: 4 (00042) [1, 3, 0] pStates: {2: [1, 2, 0]} pstages:[2] stages:[2] vals:[560.0] ends:[248] allEnds:[[248]] jobs:[7] conns:[10]
+   t:531 jobEnd:464 pUnit.stageStart:421 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=634
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=634
+   55 unitEnds[6]=717
+   getJobTime - state:[1, 2, 0]-(0)>xxx permitT:717, stageStart:697 stage:0->4 value:715.0
+   t:287 jobEnd:227 pUnit.stageStart:169 pUnit.ends:{10: 227} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=227
+   55 unitEnds[6]=307
+   getJobTime - state:[1, 2, 0]-(2)>xxx permitT:307, stageStart:287 stage:2->4 value:305.0
+state: 4 (00037) [1, 2, 1] pStates: {4: [1, 2, 0]} pstages:[2] stages:[4] vals:[679.0] ends:[317] allEnds:[[227, 317]] jobs:[3] conns:[6]
+   getJobTime - state:[1, 1, 1]-(0)>xxx permitT:448, stageStart:405 stage:0->0 value:422.0
+   t:707 jobEnd:647 pUnit.stageStart:605 pUnit.ends:{10: 647} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=887
+   getJobTime - state:[1, 1, 1]-(2)>xxx permitT:887, stageStart:867 stage:2->0 value:861.0
+   t:431 jobEnd:301 pUnit.stageStart:271 pUnit.ends:{10: 211, 6: 301} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=451
+   getJobTime - state:[1, 1, 1]-(4)>xxx permitT:451, stageStart:431 stage:4->0 value:425.0
+state: 4 (00055) [2, 1, 1] pStates: {0: [1, 1, 1]} {2: [2, 0, 1]} {4: [2, 1, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[901.0, 915.0, 498.0] ends:[462, 658, 312] allEnds:[[462], [658], [222, 312]] jobs:[1, 5, 3] conns:[3, 10, 6]
+   t:515 jobEnd:448 pUnit.stageStart:405 pUnit.ends:{3: 448} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=618
+   getJobTime - state:[1, 1, 1]-(0)>xxx permitT:618, stageStart:598 stage:0->2 value:594.0
+   getJobTime - state:[1, 1, 1]-(2)>xxx permitT:647, stageStart:605 stage:2->2 value:623.0
+   t:431 jobEnd:301 pUnit.stageStart:271 pUnit.ends:{10: 211, 6: 301} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=644
+   getJobTime - state:[1, 1, 1]-(4)>xxx permitT:644, stageStart:624 stage:4->2 value:620.0
+state: 4 (00037) [1, 2, 1] pStates: {2: [1, 1, 1]} {4: [1, 2, 0]} pstages:[4, 2] stages:[2, 4] vals:[1096.0, 679.0] ends:[660, 317] allEnds:[[660], [227, 317]] jobs:[6, 3] conns:[10, 6]
+   getJobTime - state:[1, 0, 2]-(0)>xxx permitT:429, stageStart:386 stage:0->0 value:403.0
+   t:412 jobEnd:282 pUnit.stageStart:252 pUnit.ends:{10: 211, 6: 282} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=432
+   getJobTime - state:[1, 0, 2]-(4)>xxx permitT:432, stageStart:412 stage:4->0 value:406.0
+state: 4 (00050) [2, 0, 2] pStates: {0: [1, 0, 2]} {4: [2, 0, 1]} pstages:[4, 4] stages:[0, 4] vals:[863.0, 479.0] ends:[443, 222] allEnds:[[443], [222, 293]] jobs:[1, 5] conns:[3, 10]
+   t:496 jobEnd:429 pUnit.stageStart:386 pUnit.ends:{3: 429} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=599
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=599
+   55 unitEnds[6]=682
+   getJobTime - state:[1, 0, 2]-(0)>xxx permitT:682, stageStart:662 stage:0->4 value:670.0
+   getJobTime - state:[1, 0, 2]-(4)>xxx permitT:282, stageStart:252 stage:4->4 value:270.0
+state: 4 (00027) [1, 0, 3] pStates: {4: [1, 0, 2]} pstages:[4] stages:[4] vals:[727.0] ends:[303] allEnds:[[211, 303]] jobs:[4] conns:[6]
+   t:284 jobEnd:222 pUnit.stageStart:201 pUnit.ends:{10: 222} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=464
+   getJobTime - state:[0, 3, 0]-(2)>xxx permitT:464, stageStart:444 stage:2->0 value:461.0
+state: 4 (00042) [1, 3, 0] pStates: {0: [0, 3, 0]} {2: [1, 2, 0]} pstages:[2, 2] stages:[0, 2] vals:[943.0, 560.0] ends:[487, 248] allEnds:[[487], [248]] jobs:[0, 7] conns:[3, 10]
+   t:284 jobEnd:222 pUnit.stageStart:201 pUnit.ends:{10: 222} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=222
+   55 unitEnds[6]=304
+   getJobTime - state:[0, 3, 0]-(2)>xxx permitT:304, stageStart:284 stage:2->4 value:302.0
+state: 4 (00019) [0, 3, 1] pStates: {4: [0, 3, 0]} pstages:[2] stages:[4] vals:[784.0] ends:[314] allEnds:[[222, 314]] jobs:[3] conns:[6]
+   t:694 jobEnd:634 pUnit.stageStart:598 pUnit.ends:{10: 634} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=874
+   getJobTime - state:[0, 2, 1]-(2)>xxx permitT:874, stageStart:854 stage:2->0 value:871.0
+   t:421 jobEnd:291 pUnit.stageStart:261 pUnit.ends:{10: 201, 6: 291} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=441
+   getJobTime - state:[0, 2, 1]-(4)>xxx permitT:441, stageStart:421 stage:4->0 value:438.0
+state: 4 (00037) [1, 2, 1] pStates: {0: [0, 2, 1]} {2: [1, 1, 1]} {4: [1, 2, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[1039.0, 1096.0, 679.0] ends:[464, 660, 317] allEnds:[[464], [660], [227, 317]] jobs:[0, 6, 3] conns:[3, 10, 6]
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 634} stageStart:598
+   getJobTime - state:[0, 2, 1]-(2)>xxx permitT:634, stageStart:634 stage:2->4 value:593.0
+   t:421 jobEnd:291 pUnit.stageStart:261 pUnit.ends:{10: 201, 6: 291} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=634
+   getJobTime - state:[0, 2, 1]-(4)>xxx permitT:634, stageStart:614 stage:4->2 value:593.0
+state: 4 (00019) [0, 3, 1] pStates: {2: [0, 2, 1]} {4: [0, 3, 0]} pstages:[4, 2] stages:[2, 4] vals:[1194.0, 784.0] ends:[655, 314] allEnds:[[655], [222, 314]] jobs:[7, 3] conns:[10, 6]
+   t:386 jobEnd:277 pUnit.stageStart:226 pUnit.ends:{10: 185, 6: 277} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=406
+   getJobTime - state:[0, 0, 3]-(4)>xxx permitT:406, stageStart:386 stage:4->0 value:403.0
+state: 4 (00027) [1, 0, 3] pStates: {0: [0, 0, 3]} {4: [1, 0, 2]} pstages:[4, 4] stages:[0, 4] vals:[1052.0, 727.0] ends:[429, 303] allEnds:[[429], [211, 303]] jobs:[0, 4] conns:[3, 6]
+   getJobTime - state:[0, 0, 3]-(4)>xxx permitT:185, stageStart:226 stage:4->4 value:161.0
+state: 4 (00004) [0, 0, 4] pStates: {4: [0, 0, 3]} pstages:[4] stages:[4] vals:[810.0] ends:[201] allEnds:[[201, 277]] jobs:[6] conns:[10]
+
+   t:552 jobEnd:483 pUnit.stageStart:442 pUnit.ends:{3: 483} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=655
+   getJobTime - state:[3, 1, 0]-(0)>xxx permitT:655, stageStart:635 stage:0->2 value:631.0
+   getJobTime - state:[3, 1, 0]-(2)>xxx permitT:243, stageStart:201 stage:2->2 value:219.0
+state: 5 (00084) [3, 2, 0] pStates: {2: [3, 1, 0]} pstages:[2] stages:[2] vals:[438.0] ends:[259] allEnds:[[259]] jobs:[6] conns:[10]
+   t:552 jobEnd:483 pUnit.stageStart:442 pUnit.ends:{3: 483} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=655
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=655
+   55 unitEnds[6]=738
+   getJobTime - state:[3, 1, 0]-(0)>xxx permitT:738, stageStart:718 stage:0->4 value:736.0
+   t:303 jobEnd:243 pUnit.stageStart:201 pUnit.ends:{10: 243} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=243
+   55 unitEnds[6]=323
+   getJobTime - state:[3, 1, 0]-(2)>xxx permitT:323, stageStart:303 stage:2->4 value:321.0
+state: 5 (00079) [3, 1, 1] pStates: {4: [3, 1, 0]} pstages:[2] stages:[4] vals:[540.0] ends:[333] allEnds:[[243, 333]] jobs:[3] conns:[6]
+   t:533 jobEnd:464 pUnit.stageStart:423 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=636
+   getJobTime - state:[3, 0, 1]-(0)>xxx permitT:636, stageStart:616 stage:0->2 value:634.0
+   t:444 jobEnd:314 pUnit.stageStart:284 pUnit.ends:{10: 221, 6: 314} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=657
+   getJobTime - state:[3, 0, 1]-(4)>xxx permitT:657, stageStart:637 stage:4->2 value:655.0
+state: 5 (00079) [3, 1, 1] pStates: {2: [3, 0, 1]} {4: [3, 1, 0]} pstages:[4, 2] stages:[2, 4] vals:[957.0, 540.0] ends:[679, 333] allEnds:[[679], [243, 333]] jobs:[5, 3] conns:[10, 6]
+   t:533 jobEnd:464 pUnit.stageStart:423 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=636
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=636
+   55 unitEnds[6]=719
+   getJobTime - state:[3, 0, 1]-(0)>xxx permitT:719, stageStart:699 stage:0->4 value:717.0
+   getJobTime - state:[3, 0, 1]-(4)>xxx permitT:221, stageStart:284 stage:4->4 value:219.0
+state: 5 (00074) [3, 0, 2] pStates: {4: [3, 0, 1]} pstages:[4] stages:[4] vals:[521.0] ends:[243] allEnds:[[243, 314]] jobs:[5] conns:[10]
+   getJobTime - state:[2, 2, 0]-(0)>xxx permitT:478, stageStart:447 stage:0->0 value:441.0
+   t:298 jobEnd:238 pUnit.stageStart:180 pUnit.ends:{10: 238} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=478
+   getJobTime - state:[2, 2, 0]-(2)>xxx permitT:478, stageStart:458 stage:2->0 value:441.0
+state: 5 (00084) [3, 2, 0] pStates: {0: [2, 2, 0]} {2: [3, 1, 0]} pstages:[2, 2] stages:[0, 2] vals:[837.0, 438.0] ends:[499, 259] allEnds:[[499], [259]] jobs:[2, 6] conns:[3, 10]
+   t:557 jobEnd:478 pUnit.stageStart:447 pUnit.ends:{3: 478} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=660
+   getJobTime - state:[2, 2, 0]-(0)>xxx permitT:660, stageStart:640 stage:0->2 value:619.0
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 238} stageStart:180
+   getJobTime - state:[2, 2, 0]-(2)>xxx permitT:238, stageStart:238 stage:2->4 value:197.0
+state: 5 (00066) [2, 3, 0] pStates: {2: [2, 2, 0]} pstages:[2] stages:[2] vals:[593.0] ends:[259] allEnds:[[259]] jobs:[7] conns:[10]
+   t:557 jobEnd:478 pUnit.stageStart:447 pUnit.ends:{3: 478} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=660
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=660
+   55 unitEnds[6]=743
+   getJobTime - state:[2, 2, 0]-(0)>xxx permitT:743, stageStart:723 stage:0->4 value:741.0
+   t:298 jobEnd:238 pUnit.stageStart:180 pUnit.ends:{10: 238} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=238
+   55 unitEnds[6]=318
+   getJobTime - state:[2, 2, 0]-(2)>xxx permitT:318, stageStart:298 stage:2->4 value:316.0
+state: 5 (00061) [2, 2, 1] pStates: {4: [2, 2, 0]} pstages:[2] stages:[4] vals:[712.0] ends:[328] allEnds:[[238, 328]] jobs:[3] conns:[6]
+   getJobTime - state:[2, 1, 1]-(0)>xxx permitT:462, stageStart:431 stage:0->0 value:425.0
+   t:718 jobEnd:658 pUnit.stageStart:616 pUnit.ends:{10: 658} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=898
+   getJobTime - state:[2, 1, 1]-(2)>xxx permitT:898, stageStart:878 stage:2->0 value:861.0
+   t:442 jobEnd:312 pUnit.stageStart:282 pUnit.ends:{10: 222, 6: 312} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=462
+   getJobTime - state:[2, 1, 1]-(4)>xxx permitT:462, stageStart:442 stage:4->0 value:425.0
+state: 5 (00079) [3, 1, 1] pStates: {0: [2, 1, 1]} {2: [3, 0, 1]} {4: [3, 1, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[923.0, 957.0, 540.0] ends:[483, 679, 333] allEnds:[[483], [679], [243, 333]] jobs:[2, 5, 3] conns:[3, 10, 6]
+   t:541 jobEnd:462 pUnit.stageStart:431 pUnit.ends:{3: 462} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=644
+   getJobTime - state:[2, 1, 1]-(0)>xxx permitT:644, stageStart:624 stage:0->2 value:620.0
+   getJobTime - state:[2, 1, 1]-(2)>xxx permitT:658, stageStart:616 stage:2->2 value:634.0
+   t:442 jobEnd:312 pUnit.stageStart:282 pUnit.ends:{10: 222, 6: 312} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=655
+   getJobTime - state:[2, 1, 1]-(4)>xxx permitT:655, stageStart:635 stage:4->2 value:631.0
+state: 5 (00061) [2, 2, 1] pStates: {2: [2, 1, 1]} {4: [2, 2, 0]} pstages:[4, 2] stages:[2, 4] vals:[1129.0, 712.0] ends:[671, 328] allEnds:[[671], [238, 328]] jobs:[6, 3] conns:[10, 6]
+   getJobTime - state:[2, 0, 2]-(0)>xxx permitT:443, stageStart:412 stage:0->0 value:406.0
+   t:423 jobEnd:293 pUnit.stageStart:263 pUnit.ends:{10: 222, 6: 293} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=443
+   getJobTime - state:[2, 0, 2]-(4)>xxx permitT:443, stageStart:423 stage:4->0 value:406.0
+state: 5 (00074) [3, 0, 2] pStates: {0: [2, 0, 2]} {4: [3, 0, 1]} pstages:[4, 4] stages:[0, 4] vals:[885.0, 521.0] ends:[464, 243] allEnds:[[464], [243, 314]] jobs:[2, 5] conns:[3, 10]
+   t:522 jobEnd:443 pUnit.stageStart:412 pUnit.ends:{3: 443} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=625
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=625
+   55 unitEnds[6]=708
+   getJobTime - state:[2, 0, 2]-(0)>xxx permitT:708, stageStart:688 stage:0->4 value:696.0
+   getJobTime - state:[2, 0, 2]-(4)>xxx permitT:293, stageStart:263 stage:4->4 value:281.0
+state: 5 (00051) [2, 0, 3] pStates: {4: [2, 0, 2]} pstages:[4] stages:[4] vals:[760.0] ends:[314] allEnds:[[222, 314]] jobs:[4] conns:[6]
+   getJobTime - state:[1, 3, 0]-(0)>xxx permitT:487, stageStart:444 stage:0->0 value:461.0
+   t:310 jobEnd:248 pUnit.stageStart:227 pUnit.ends:{10: 248} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=490
+   getJobTime - state:[1, 3, 0]-(2)>xxx permitT:490, stageStart:470 stage:2->0 value:464.0
+state: 5 (00066) [2, 3, 0] pStates: {0: [1, 3, 0]} {2: [2, 2, 0]} pstages:[2, 2] stages:[0, 2] vals:[1024.0, 593.0] ends:[501, 259] allEnds:[[501], [259]] jobs:[1, 7] conns:[3, 10]
+   t:554 jobEnd:487 pUnit.stageStart:444 pUnit.ends:{3: 487} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=657
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=657
+   55 unitEnds[6]=740
+   getJobTime - state:[1, 3, 0]-(0)>xxx permitT:740, stageStart:720 stage:0->4 value:738.0
+   t:310 jobEnd:248 pUnit.stageStart:227 pUnit.ends:{10: 248} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=248
+   55 unitEnds[6]=330
+   getJobTime - state:[1, 3, 0]-(2)>xxx permitT:330, stageStart:310 stage:2->4 value:328.0
+state: 5 (00043) [1, 3, 1] pStates: {4: [1, 3, 0]} pstages:[2] stages:[4] vals:[888.0] ends:[340] allEnds:[[248, 340]] jobs:[3] conns:[6]
+   getJobTime - state:[1, 2, 1]-(0)>xxx permitT:464, stageStart:421 stage:0->0 value:438.0
+   t:720 jobEnd:660 pUnit.stageStart:624 pUnit.ends:{10: 660} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=900
+   getJobTime - state:[1, 2, 1]-(2)>xxx permitT:900, stageStart:880 stage:2->0 value:874.0
+   t:447 jobEnd:317 pUnit.stageStart:287 pUnit.ends:{10: 227, 6: 317} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=467
+   getJobTime - state:[1, 2, 1]-(4)>xxx permitT:467, stageStart:447 stage:4->0 value:441.0
+state: 5 (00061) [2, 2, 1] pStates: {0: [1, 2, 1]} {2: [2, 1, 1]} {4: [2, 2, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[1120.0, 1129.0, 712.0] ends:[478, 671, 328] allEnds:[[478], [671], [238, 328]] jobs:[1, 6, 3] conns:[3, 10, 6]
+   t:531 jobEnd:464 pUnit.stageStart:421 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=634
+   getJobTime - state:[1, 2, 1]-(0)>xxx permitT:634, stageStart:614 stage:0->2 value:593.0
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 660} stageStart:624
+   getJobTime - state:[1, 2, 1]-(2)>xxx permitT:660, stageStart:660 stage:2->4 value:619.0
+   t:447 jobEnd:317 pUnit.stageStart:287 pUnit.ends:{10: 227, 6: 317} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=660
+   getJobTime - state:[1, 2, 1]-(4)>xxx permitT:660, stageStart:640 stage:4->2 value:619.0
+state: 5 (00043) [1, 3, 1] pStates: {2: [1, 2, 1]} {4: [1, 3, 0]} pstages:[4, 2] stages:[2, 4] vals:[1298.0, 888.0] ends:[681, 340] allEnds:[[681], [248, 340]] jobs:[7, 3] conns:[10, 6]
+   getJobTime - state:[1, 0, 3]-(0)>xxx permitT:429, stageStart:386 stage:0->0 value:403.0
+   t:412 jobEnd:303 pUnit.stageStart:252 pUnit.ends:{10: 211, 6: 303} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=432
+   getJobTime - state:[1, 0, 3]-(4)>xxx permitT:432, stageStart:412 stage:4->0 value:406.0
+state: 5 (00051) [2, 0, 3] pStates: {0: [1, 0, 3]} {4: [2, 0, 2]} pstages:[4, 4] stages:[0, 4] vals:[1133.0, 760.0] ends:[443, 314] allEnds:[[443], [222, 314]] jobs:[1, 4] conns:[3, 6]
+   t:496 jobEnd:429 pUnit.stageStart:386 pUnit.ends:{3: 429} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=599
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=599
+   55 unitEnds[6]=682
+   getJobTime - state:[1, 0, 3]-(0)>xxx permitT:682, stageStart:662 stage:0->4 value:658.0
+   getJobTime - state:[1, 0, 3]-(4)>xxx permitT:211, stageStart:252 stage:4->4 value:187.0
+state: 5 (00028) [1, 0, 4] pStates: {4: [1, 0, 3]} pstages:[4] stages:[4] vals:[914.0] ends:[227] allEnds:[[227, 303]] jobs:[6] conns:[10]
+   t:715 jobEnd:655 pUnit.stageStart:614 pUnit.ends:{10: 655} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=895
+   getJobTime - state:[0, 3, 1]-(2)>xxx permitT:895, stageStart:875 stage:2->0 value:892.0
+   t:444 jobEnd:314 pUnit.stageStart:284 pUnit.ends:{10: 222, 6: 314} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=464
+   getJobTime - state:[0, 3, 1]-(4)>xxx permitT:464, stageStart:444 stage:4->0 value:461.0
+state: 5 (00043) [1, 3, 1] pStates: {0: [0, 3, 1]} {2: [1, 2, 1]} {4: [1, 3, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[1245.0, 1298.0, 888.0] ends:[487, 681, 340] allEnds:[[487], [681], [248, 340]] jobs:[0, 7, 3] conns:[3, 10, 6]
+   t:386 jobEnd:277 pUnit.stageStart:226 pUnit.ends:{10: 201, 6: 277} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=406
+   getJobTime - state:[0, 0, 4]-(4)>xxx permitT:406, stageStart:386 stage:4->0 value:403.0
+state: 5 (00028) [1, 0, 4] pStates: {0: [0, 0, 4]} {4: [1, 0, 3]} pstages:[4, 4] stages:[0, 4] vals:[1213.0, 914.0] ends:[429, 227] allEnds:[[429], [227, 303]] jobs:[0, 6] conns:[3, 10]
+   getJobTime - state:[0, 0, 4]-(4)>xxx permitT:201, stageStart:226 stage:4->4 value:160.0
+state: 5 (00005) [0, 0, 5] pStates: {4: [0, 0, 4]} pstages:[4] stages:[4] vals:[970.0] ends:[222] allEnds:[[222, 277]] jobs:[7] conns:[10]
+
+   t:568 jobEnd:499 pUnit.stageStart:458 pUnit.ends:{3: 499} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=671
+   getJobTime - state:[3, 2, 0]-(0)>xxx permitT:671, stageStart:651 stage:0->2 value:630.0
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 259} stageStart:201
+   getJobTime - state:[3, 2, 0]-(2)>xxx permitT:259, stageStart:259 stage:2->4 value:218.0
+state: 6 (00090) [3, 3, 0] pStates: {2: [3, 2, 0]} pstages:[2] stages:[2] vals:[656.0] ends:[280] allEnds:[[280]] jobs:[7] conns:[10]
+   t:568 jobEnd:499 pUnit.stageStart:458 pUnit.ends:{3: 499} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=671
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=671
+   55 unitEnds[6]=754
+   getJobTime - state:[3, 2, 0]-(0)>xxx permitT:754, stageStart:734 stage:0->4 value:752.0
+   t:319 jobEnd:259 pUnit.stageStart:201 pUnit.ends:{10: 259} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=259
+   55 unitEnds[6]=339
+   getJobTime - state:[3, 2, 0]-(2)>xxx permitT:339, stageStart:319 stage:2->4 value:337.0
+state: 6 (00085) [3, 2, 1] pStates: {4: [3, 2, 0]} pstages:[2] stages:[4] vals:[775.0] ends:[349] allEnds:[[259, 349]] jobs:[3] conns:[6]
+   t:552 jobEnd:483 pUnit.stageStart:442 pUnit.ends:{3: 483} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=655
+   getJobTime - state:[3, 1, 1]-(0)>xxx permitT:655, stageStart:635 stage:0->2 value:631.0
+   getJobTime - state:[3, 1, 1]-(2)>xxx permitT:679, stageStart:637 stage:2->2 value:655.0
+   t:463 jobEnd:333 pUnit.stageStart:303 pUnit.ends:{10: 243, 6: 333} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=676
+   getJobTime - state:[3, 1, 1]-(4)>xxx permitT:676, stageStart:656 stage:4->2 value:652.0
+state: 6 (00085) [3, 2, 1] pStates: {2: [3, 1, 1]} {4: [3, 2, 0]} pstages:[4, 2] stages:[2, 4] vals:[1192.0, 775.0] ends:[692, 349] allEnds:[[692], [259, 349]] jobs:[6, 3] conns:[10, 6]
+   t:533 jobEnd:464 pUnit.stageStart:423 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=636
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=636
+   55 unitEnds[6]=719
+   getJobTime - state:[3, 0, 2]-(0)>xxx permitT:719, stageStart:699 stage:0->4 value:707.0
+   getJobTime - state:[3, 0, 2]-(4)>xxx permitT:314, stageStart:284 stage:4->4 value:302.0
+state: 6 (00075) [3, 0, 3] pStates: {4: [3, 0, 2]} pstages:[4] stages:[4] vals:[823.0] ends:[335] allEnds:[[243, 335]] jobs:[4] conns:[6]
+   getJobTime - state:[2, 3, 0]-(0)>xxx permitT:501, stageStart:470 stage:0->0 value:464.0
+   t:321 jobEnd:259 pUnit.stageStart:238 pUnit.ends:{10: 259} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=501
+   getJobTime - state:[2, 3, 0]-(2)>xxx permitT:501, stageStart:481 stage:2->0 value:464.0
+state: 6 (00090) [3, 3, 0] pStates: {0: [2, 3, 0]} {2: [3, 2, 0]} pstages:[2, 2] stages:[0, 2] vals:[1057.0, 656.0] ends:[522, 280] allEnds:[[522], [280]] jobs:[2, 7] conns:[3, 10]
+   t:580 jobEnd:501 pUnit.stageStart:470 pUnit.ends:{3: 501} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=683
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=683
+   55 unitEnds[6]=766
+   getJobTime - state:[2, 3, 0]-(0)>xxx permitT:766, stageStart:746 stage:0->4 value:764.0
+   t:321 jobEnd:259 pUnit.stageStart:238 pUnit.ends:{10: 259} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=259
+   55 unitEnds[6]=341
+   getJobTime - state:[2, 3, 0]-(2)>xxx permitT:341, stageStart:321 stage:2->4 value:339.0
+state: 6 (00067) [2, 3, 1] pStates: {4: [2, 3, 0]} pstages:[2] stages:[4] vals:[932.0] ends:[351] allEnds:[[259, 351]] jobs:[3] conns:[6]
+   getJobTime - state:[2, 2, 1]-(0)>xxx permitT:478, stageStart:447 stage:0->0 value:441.0
+   t:731 jobEnd:671 pUnit.stageStart:635 pUnit.ends:{10: 671} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=911
+   getJobTime - state:[2, 2, 1]-(2)>xxx permitT:911, stageStart:891 stage:2->0 value:874.0
+   t:458 jobEnd:328 pUnit.stageStart:298 pUnit.ends:{10: 238, 6: 328} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=478
+   getJobTime - state:[2, 2, 1]-(4)>xxx permitT:478, stageStart:458 stage:4->0 value:441.0
+state: 6 (00085) [3, 2, 1] pStates: {0: [2, 2, 1]} {2: [3, 1, 1]} {4: [3, 2, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[1153.0, 1192.0, 775.0] ends:[499, 692, 349] allEnds:[[499], [692], [259, 349]] jobs:[2, 6, 3] conns:[3, 10, 6]
+   t:557 jobEnd:478 pUnit.stageStart:447 pUnit.ends:{3: 478} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=660
+   getJobTime - state:[2, 2, 1]-(0)>xxx permitT:660, stageStart:640 stage:0->2 value:619.0
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 671} stageStart:635
+   getJobTime - state:[2, 2, 1]-(2)>xxx permitT:671, stageStart:671 stage:2->4 value:630.0
+   t:458 jobEnd:328 pUnit.stageStart:298 pUnit.ends:{10: 238, 6: 328} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=671
+   getJobTime - state:[2, 2, 1]-(4)>xxx permitT:671, stageStart:651 stage:4->2 value:630.0
+state: 6 (00067) [2, 3, 1] pStates: {2: [2, 2, 1]} {4: [2, 3, 0]} pstages:[4, 2] stages:[2, 4] vals:[1342.0, 932.0] ends:[692, 351] allEnds:[[692], [259, 351]] jobs:[7, 3] conns:[10, 6]
+   getJobTime - state:[2, 0, 3]-(0)>xxx permitT:443, stageStart:412 stage:0->0 value:406.0
+   t:423 jobEnd:314 pUnit.stageStart:263 pUnit.ends:{10: 222, 6: 314} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=443
+   getJobTime - state:[2, 0, 3]-(4)>xxx permitT:443, stageStart:423 stage:4->0 value:406.0
+state: 6 (00075) [3, 0, 3] pStates: {0: [2, 0, 3]} {4: [3, 0, 2]} pstages:[4, 4] stages:[0, 4] vals:[1166.0, 823.0] ends:[464, 335] allEnds:[[464], [243, 335]] jobs:[2, 4] conns:[3, 6]
+   t:522 jobEnd:443 pUnit.stageStart:412 pUnit.ends:{3: 443} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=625
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=625
+   55 unitEnds[6]=708
+   getJobTime - state:[2, 0, 3]-(0)>xxx permitT:708, stageStart:688 stage:0->4 value:684.0
+   getJobTime - state:[2, 0, 3]-(4)>xxx permitT:222, stageStart:263 stage:4->4 value:198.0
+state: 6 (00052) [2, 0, 4] pStates: {4: [2, 0, 3]} pstages:[4] stages:[4] vals:[958.0] ends:[238] allEnds:[[238, 314]] jobs:[6] conns:[10]
+   getJobTime - state:[1, 3, 1]-(0)>xxx permitT:487, stageStart:444 stage:0->0 value:461.0
+   t:741 jobEnd:681 pUnit.stageStart:640 pUnit.ends:{10: 681} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=921
+   getJobTime - state:[1, 3, 1]-(2)>xxx permitT:921, stageStart:901 stage:2->0 value:895.0
+   t:470 jobEnd:340 pUnit.stageStart:310 pUnit.ends:{10: 248, 6: 340} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=490
+   getJobTime - state:[1, 3, 1]-(4)>xxx permitT:490, stageStart:470 stage:4->0 value:464.0
+state: 6 (00067) [2, 3, 1] pStates: {0: [1, 3, 1]} {2: [2, 2, 1]} {4: [2, 3, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[1352.0, 1342.0, 932.0] ends:[501, 692, 351] allEnds:[[501], [692], [259, 351]] jobs:[1, 7, 3] conns:[3, 10, 6]
+   getJobTime - state:[1, 0, 4]-(0)>xxx permitT:429, stageStart:386 stage:0->0 value:403.0
+   t:412 jobEnd:303 pUnit.stageStart:252 pUnit.ends:{10: 227, 6: 303} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=432
+   getJobTime - state:[1, 0, 4]-(4)>xxx permitT:432, stageStart:412 stage:4->0 value:406.0
+state: 6 (00052) [2, 0, 4] pStates: {0: [1, 0, 4]} {4: [2, 0, 3]} pstages:[4, 4] stages:[0, 4] vals:[1320.0, 958.0] ends:[443, 238] allEnds:[[443], [238, 314]] jobs:[1, 6] conns:[3, 10]
+   t:496 jobEnd:429 pUnit.stageStart:386 pUnit.ends:{3: 429} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=599
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=599
+   55 unitEnds[6]=682
+   getJobTime - state:[1, 0, 4]-(0)>xxx permitT:682, stageStart:662 stage:0->4 value:641.0
+   getJobTime - state:[1, 0, 4]-(4)>xxx permitT:227, stageStart:252 stage:4->4 value:186.0
+state: 6 (00029) [1, 0, 5] pStates: {4: [1, 0, 4]} pstages:[4] stages:[4] vals:[1100.0] ends:[248] allEnds:[[248, 303]] jobs:[7] conns:[10]
+   t:386 jobEnd:277 pUnit.stageStart:226 pUnit.ends:{10: 222, 6: 277} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=406
+   getJobTime - state:[0, 0, 5]-(4)>xxx permitT:406, stageStart:386 stage:4->0 value:403.0
+state: 6 (00029) [1, 0, 5] pStates: {0: [0, 0, 5]} {4: [1, 0, 4]} pstages:[4, 4] stages:[0, 4] vals:[1373.0, 1100.0] ends:[429, 248] allEnds:[[429], [248, 303]] jobs:[0, 7] conns:[3, 10]
+
+   t:591 jobEnd:522 pUnit.stageStart:481 pUnit.ends:{3: 522} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=694
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=694
+   55 unitEnds[6]=777
+   getJobTime - state:[3, 3, 0]-(0)>xxx permitT:777, stageStart:757 stage:0->4 value:775.0
+   t:342 jobEnd:280 pUnit.stageStart:259 pUnit.ends:{10: 280} cStage.min:23
+   stage 2 --> stage 4
+   55 unitEnds[10]=280
+   55 unitEnds[6]=362
+   getJobTime - state:[3, 3, 0]-(2)>xxx permitT:362, stageStart:342 stage:2->4 value:360.0
+state: 7 (00091) [3, 3, 1] pStates: {4: [3, 3, 0]} pstages:[2] stages:[4] vals:[1016.0] ends:[372] allEnds:[[280, 372]] jobs:[3] conns:[6]
+   t:568 jobEnd:499 pUnit.stageStart:458 pUnit.ends:{3: 499} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   stage 0 --> stage 2
+   55 unitEnds[10]=671
+   getJobTime - state:[3, 2, 1]-(0)>xxx permitT:671, stageStart:651 stage:0->2 value:630.0
+ pUnit.maxouts[10]: True
+ cStage - ends:{10: 692} stageStart:656
+   getJobTime - state:[3, 2, 1]-(2)>xxx permitT:692, stageStart:692 stage:2->4 value:651.0
+   t:479 jobEnd:349 pUnit.stageStart:319 pUnit.ends:{10: 259, 6: 349} cStage.min:100
+   stage 4 --> stage 0
+   44 unitEnds[10]=0
+   stage 4 --> stage 1
+   44 unitEnds[10]=0
+   stage 4 --> stage 2
+   55 unitEnds[10]=692
+   getJobTime - state:[3, 2, 1]-(4)>xxx permitT:692, stageStart:672 stage:4->2 value:651.0
+state: 7 (00091) [3, 3, 1] pStates: {2: [3, 2, 1]} {4: [3, 3, 0]} pstages:[4, 2] stages:[2, 4] vals:[1426.0, 1016.0] ends:[713, 372] allEnds:[[713], [280, 372]] jobs:[7, 3] conns:[10, 6]
+   t:533 jobEnd:464 pUnit.stageStart:423 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=636
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=636
+   55 unitEnds[6]=719
+   getJobTime - state:[3, 0, 3]-(0)>xxx permitT:719, stageStart:699 stage:0->4 value:695.0
+   getJobTime - state:[3, 0, 3]-(4)>xxx permitT:243, stageStart:284 stage:4->4 value:219.0
+state: 7 (00076) [3, 0, 4] pStates: {4: [3, 0, 3]} pstages:[4] stages:[4] vals:[1042.0] ends:[259] allEnds:[[259, 335]] jobs:[6] conns:[10]
+   getJobTime - state:[2, 3, 1]-(0)>xxx permitT:501, stageStart:470 stage:0->0 value:464.0
+   t:752 jobEnd:692 pUnit.stageStart:651 pUnit.ends:{10: 692} cStage.min:23
+   stage 2 --> stage 4
+   44 unitEnds[3]=0
+   stage 2 --> stage 0
+   55 unitEnds[3]=932
+   getJobTime - state:[2, 3, 1]-(2)>xxx permitT:932, stageStart:912 stage:2->0 value:895.0
+   t:481 jobEnd:351 pUnit.stageStart:321 pUnit.ends:{10: 259, 6: 351} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=501
+   getJobTime - state:[2, 3, 1]-(4)>xxx permitT:501, stageStart:481 stage:4->0 value:464.0
+state: 7 (00091) [3, 3, 1] pStates: {0: [2, 3, 1]} {2: [3, 2, 1]} {4: [3, 3, 0]} pstages:[4, 4, 2] stages:[0, 2, 4] vals:[1396.0, 1426.0, 1016.0] ends:[522, 713, 372] allEnds:[[522], [713], [280, 372]] jobs:[2, 7, 3] conns:[3, 10, 6]
+   getJobTime - state:[2, 0, 4]-(0)>xxx permitT:443, stageStart:412 stage:0->0 value:406.0
+   t:423 jobEnd:314 pUnit.stageStart:263 pUnit.ends:{10: 238, 6: 314} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=443
+   getJobTime - state:[2, 0, 4]-(4)>xxx permitT:443, stageStart:423 stage:4->0 value:406.0
+state: 7 (00076) [3, 0, 4] pStates: {0: [2, 0, 4]} {4: [3, 0, 3]} pstages:[4, 4] stages:[0, 4] vals:[1364.0, 1042.0] ends:[464, 259] allEnds:[[464], [259, 335]] jobs:[2, 6] conns:[3, 10]
+   t:522 jobEnd:443 pUnit.stageStart:412 pUnit.ends:{3: 443} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=625
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=625
+   55 unitEnds[6]=708
+   getJobTime - state:[2, 0, 4]-(0)>xxx permitT:708, stageStart:688 stage:0->4 value:667.0
+   getJobTime - state:[2, 0, 4]-(4)>xxx permitT:238, stageStart:263 stage:4->4 value:197.0
+state: 7 (00053) [2, 0, 5] pStates: {4: [2, 0, 4]} pstages:[4] stages:[4] vals:[1155.0] ends:[259] allEnds:[[259, 314]] jobs:[7] conns:[10]
+   getJobTime - state:[1, 0, 5]-(0)>xxx permitT:429, stageStart:386 stage:0->0 value:403.0
+   t:412 jobEnd:303 pUnit.stageStart:252 pUnit.ends:{10: 248, 6: 303} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=432
+   getJobTime - state:[1, 0, 5]-(4)>xxx permitT:432, stageStart:412 stage:4->0 value:406.0
+state: 7 (00053) [2, 0, 5] pStates: {0: [1, 0, 5]} {4: [2, 0, 4]} pstages:[4, 4] stages:[0, 4] vals:[1506.0, 1155.0] ends:[443, 259] allEnds:[[443], [259, 314]] jobs:[1, 7] conns:[3, 10]
+
+   t:533 jobEnd:464 pUnit.stageStart:423 pUnit.ends:{3: 464} cStage.min:50
+   stage 0 --> stage 1
+   44 unitEnds[10]=0
+   44 unitEnds[6]=0
+   stage 0 --> stage 2
+   33 unitEnds[10]=636
+   44 unitEnds[6]=0
+   stage 0 --> stage 4
+   55 unitEnds[10]=636
+   55 unitEnds[6]=719
+   getJobTime - state:[3, 0, 4]-(0)>xxx permitT:719, stageStart:699 stage:0->4 value:678.0
+   getJobTime - state:[3, 0, 4]-(4)>xxx permitT:259, stageStart:284 stage:4->4 value:218.0
+state: 8 (00077) [3, 0, 5] pStates: {4: [3, 0, 4]} pstages:[4] stages:[4] vals:[1260.0] ends:[280] allEnds:[[280, 335]] jobs:[7] conns:[10]
+   getJobTime - state:[2, 0, 5]-(0)>xxx permitT:443, stageStart:412 stage:0->0 value:406.0
+   t:423 jobEnd:314 pUnit.stageStart:263 pUnit.ends:{10: 259, 6: 314} cStage.min:100
+   stage 4 --> stage 0
+   55 unitEnds[3]=443
+   getJobTime - state:[2, 0, 5]-(4)>xxx permitT:443, stageStart:423 stage:4->0 value:406.0
+state: 8 (00077) [3, 0, 5] pStates: {0: [2, 0, 5]} {4: [3, 0, 4]} pstages:[4, 4] stages:[0, 4] vals:[1561.0, 1260.0] ends:[464, 280] allEnds:[[464], [280, 335]] jobs:[2, 7] conns:[3, 10]
+
+NumJob(8): [0, 0, 0, 3, 0, 0, 2, 0, 0, 0, 3, 0, 0] connList:[10, 3, 6]
+numJob(11):[3, 3, 5] stageList:[0, 2, 4]
+total jobs: 8  total conns: 3
+total explored states: 47     links: 167
+total run duration: 8.456 milliseconds
+
+best_schedule:[4, 4, 4, 4, 4, 0, 0, 0] best_val:1260.0
+8 - (conn=10,stage=4): [3, 0, 5]	st=259	end=280	dur=21	delay=218	val=1260.0
+7 - (conn=10,stage=4): [3, 0, 4]	st=243	end=259	dur=16	delay=219	val=1042.0
+6 - (conn= 6,stage=4): [3, 0, 3]	st=314	end=335	dur=21	delay=302	val=823.0
+5 - (conn=10,stage=4): [3, 0, 2]	st=221	end=243	dur=22	delay=219	val=521.0
+4 - (conn= 6,stage=4): [3, 0, 1]	st=304	end=314	dur=10	delay=302	val=302.0
+3 - (conn= 3,stage=0): [3, 0, 0]	st=37	end=58	dur=21	delay=0	val=0.0
+2 - (conn= 3,stage=0): [2, 0, 0]	st=26	end=37	dur=11	delay=0	val=0.0
+1 - (conn= 3,stage=0): [1, 0, 0]	st=3	end=26	dur=23	delay=0	val=0.0
+conn:3(3 26 23 26 0) (26 37 11 37 0) (37 58 21 58 0) 
+conn:6(304 314 10 314 4) (314 335 21 335 4) 
+conn:10(221 243 22 243 4) (243 259 16 259 4) (259 280 21 280 4) 
+total_delay: 1260   total_value: 1260.0

@@ -3,173 +3,201 @@ import state as State
 # import copy
 
 class StateManager():
-	def __init__(self,elapse,curConn,curStage, conns):
-		self.newStates = []
-		self.states = []
-		self.elapse = elapse
-		self.curConnIdx = 0
-		self.numJob = []	# all num_of_jobs in each conn (e.g. [2,2,3])
-		# connOjbs: parameter passed to state.updateVals to calc phase-switch time
-		self.connOjbs = []	# pass as a parameter to state.updateVals to calc phase-switch time
-		for conn in sorted(conns):
-			self.numJob.append(len(conns[conn].jobs))
-			self.connOjbs.append(conns[conn])
-			if conn == curConn:
-				self.curConnIdx = len(self.connOjbs) - 1
-		self.nJobs = sum(self.numJob)	# total num of jobs
-		self.nRoutes = len(self.numJob)	# total num of routes (conns/phases/stages)
-		self.jobIdx = 0
-		self.stateIdx = 0
-		self.pruneOn = True
-		# self.pruneOn = False
-		print 'numJob: ', self.numJob
-		self.initStates(curStage)
+    def __init__(self,elapse,curConnIdx,curStage,conns):
+        self.states = []        # all states
+        self.parentStates = []  # parent states to gen newStates
+        self.newStates = []     # new states
+        self.elapse = elapse
+        self.curConnIdx = curConnIdx
+        self.curConn = conns[curConnIdx]
+        self.curStageId = curStage.id
+        # self.conns = conns  # {connIdx: connObj}
+        # for stage-based opt
+        self.nJobs = 0      # total number of unique jobs
+        self.stages = {}    # {id, stageObj}
+        self.numJob = []    # num_of_jobs of non-empty stages in scheduling sequence (e.g. [2,2,3])
+        self.numJobBounds = []  # numJob+[1], used to gen state-id
+        self.stageConnList = [] # [[connObj1, connObj2, ...],[..],..] with numJob, it's used to gen newState
+        self.stageList = []
+        # init self.nJobs, self.stages
+        for connIdx in sorted(conns):
+            conn = conns[connIdx]
+            self.nJobs += len(conn.jobs)
+            for stage in conn.stages.values():
+                if not stage.skippable and not stage.id in self.stages.keys():
+                    self.stages[stage.id] = stage
+                    stage.initJobs()
+        # init self.numJob, numJobBounds, stageList, stageConnList  
+        stage = curStage
+        for i in range(len(self.stages)):
+            while not stage.id in self.stages:
+                stage = stage.nextStage
+            jobLen = len(stage.jobs)
+            self.numJob.append(jobLen)
+            self.numJobBounds.append(jobLen+1)
+            self.stageList.append(stage)
+            stageConns = []
+            for conn in conns.values():
+                if stage.id in conn.stages:
+                     stageConns.append(conn)
+            self.stageConnList.append(stageConns)
+            stage = stage.nextStage
+        # self.jobIdx = 0
+        self.stateIdx = 0
+        print('numJob: ', self.numJob)
+        self.initStates(self.curConn,curStage)
 
-	def initStates(self, curStage):
-		self.states[:] = []
-		# create initial state (e.g. [0,0,0])
-		initState = State.State([0]*self.nRoutes)
-		initState.stateStages = [curStage]*self.nRoutes
-		self.newStates.append(initState)
-		self.states.append(initState)
-		self.jobIdx = 0
-		self.stateIdx = 0
+    def initStates(self, curConn, curStage):
+        self.states[:] = []
+        # create initial state (e.g. [0,0,0])
+        initState = State.State(0, [0]*len(self.numJob))
+        idx = self.stageList.index(curStage) #??
+        initState.units[curStage.id] = State.StateUnit(
+            None,curStage, self.stageConnList[idx],None)
+        initState.units[curStage.id].myState= initState
+        self.states.append(initState)
+        # self.parentStates = self.states[:]
+        self.newStates = self.states[:]
+        # self.jobIdx = 0
+        self.stateIdx = 0
 
-	def hasNewStates(self):
-		if len(self.newStates) > 0:
-			return True
-		elif self.jobIdx >= self.nJobs:
-			return False
-		else:
-			self.genNewStates()
-			# print "{} new states are generated.".format(len(self.newStates))
-			return True
+    def exploreStates(self):
+        total_states = 0
+        total_links = 0
+        while len(self.newStates) > 0:
+            nStates, nLinks = self.exploreChildStates(self.newStates[:])
+            total_states += nStates
+            total_links += nLinks
+        return total_states, total_links
 
-	def genNewStates(self):
-		print ''
-		startIdx = self.stateIdx
-		endIdx = len(self.states)
-		for sIdx in range(startIdx,endIdx):
-			parentState = self.states[sIdx]
-			for j in range(self.nRoutes):
-				# create a newstate from parentstate
-				newState = State.State(list(parentState.stateList))
-				if newState.getVal(j) == self.numJob[j]:
-					continue
-				newState.addVal(j, 1)	#modify newState
-				if not newState in self.states:
-					newState.addParentState(j,parentState)
-					self.states.append(newState)
-					self.newStates.append(newState)
-				else:
-					idx = self.states.index(newState)
-					self.states[idx].addParentState(j,parentState)
-		self.stateIdx= endIdx
-		self.jobIdx += 1
+    def exploreChildStates(self,parentStates):
+        print('')
+        nStateExplored = 0
+        nLinkExplored = 0
+        self.newStates=[]
+        stateSet = set()    #use set() to speed up finding existing state
+        stateDict = {}      #use dict to speed up grabbing a state
+        for pState in parentStates:
+            # skip states with no unit
+            if len(pState.units) == 0:
+                # print 'skip {} which has no units.'.format(pState.stateList)
+                continue
+            for j in range(len(self.numJob)):
+                stateList = pState.stateList[:]
+                if stateList[j] == self.numJob[j]:
+                    continue
+                stateList[j] += 1
+                stage = self.stageList[j]
+                connList = self.stageConnList[j]
+                jobIdx = stateList[j] - 1 
+                job = stage.jobs[jobIdx]
+                # invalid state: important to stage-base opt
+                if job in pState.jobs:
+                    continue
 
-	# def exploreNewState(self, state):
-	# 	for connIdx, pState in state.parentStates.iteritems():
-	# 		pruneSibs = state.updateVal(self.curConnIdx, self.connOjbs, connIdx, pState)
-	# 		self.printState(state)
-	# 		print 'prunSibs: ', pruneSibs
-	# 		if pruneSibs:
-	# 			pState.removeSiblings(connIdx)
+                unit = State.StateUnit(pState,stage,connList,job)
+                # print '  new unit: {} -({})> {}'.format(pState.stateList, unit.stage.id, stateList)
+                pruneSelf,nLinks = unit.updateVal(self.elapse, self.curStageId, 
+                    stage, pState)
+                if pruneSelf:
+                    # print '   maxout:{}'.format(unit.maxout)
+                    continue
+                nLinkExplored += nLinks
+                stateId = self.genStateId(stateList)
+                if stateId in stateSet:
+                    newState = stateDict[stateId]
+                    newState.addUnit(unit)
+                else:
+                    newStateJobs = pState.jobs.copy()
+                    newStateJobs.add(job)
+                    newState= State.State(stateId, stateList, newStateJobs)
+                    newState.addUnit(unit)
 
+                    nStateExplored += 1
+                    self.states.append(newState)
+                    self.newStates.append(newState)
+                    stateSet.add(stateId)
+                    stateDict[stateId] = newState
 
-	def exploreNewStates(self):
-		total_states = 0
-		total_links = 0
-		s = self.newStates[0]
-		if sum(s.stateList) == 0:
-			self.newStates = []
-		else:
-			for state in self.newStates:
-				if len(state.parentStates) > 0:
-					selfRemoveList = []
-					for connIdx, pState in state.parentStates.iteritems():
-						pruneSelf, pruneSibs, numLinks = state.updateVal(
-							self.elapse, self.curConnIdx, self.connOjbs, connIdx, pState)
-						if pruneSelf:
-							selfRemoveList.append([pState, connIdx])
-							# pState.removeLinks(connIdx, True)
-						elif pruneSibs:
-							pState.removeLinks(connIdx, False)
-						# raw_input("Press Enter to continue...")
-						total_links += numLinks
-						# print ' jjjjj: {}'.format(pState.stateList)
-					total_states += 1
-					for pState, connIdx in selfRemoveList:
-						pState.removeLinks(connIdx, True)
-					self.printState(state)
-			while self.newStates:
-				state = self.newStates.pop()
-				if len(state.parentStates) == 0:
-					print '   prune ... {}'.format(state.stateList)
-					# self.printState(state)
-					self.states.remove(state)
-		return total_states, total_links	
+                self.printState(newState)
+            #debug
+            # for pUnit in pState.units.values():
+            #   for cStageId in pUnit.childUnits:
+            #       cUnit = pUnit.childUnits[cStageId]
+            #       print '    cUnit: {}-({})->{}'.format(pState.stateList, 
+            #           cStageId, cUnit.myState.stateList)
 
+        # prune child units
+        # print '\nStart to prune child units'
+        # for pState in parentStates:
+        #   for pUnit in pState.units.values():
+        #       if pUnit.lock:
+        #           # print ' pUnit.lock == True {}_{}'.format(pUnit.myState.stateList,pUnit.stage.id)
+        #           del pUnit.childUnits[pUnit.stage.id]
+        #           for cUnit in pUnit.childUnits.values():
+        #               # print '  prune ... min-green ... {} {}'.format(cUnit.myState.stateList, cUnit.stage.id)
+        #               cUnit.myState.delUnit(cUnit)
+        #       elif len(pUnit.childMinGreens) > 0:
+        #           # print ' pUnit.childMinGreens = {} {}_{}'.format(pUnit.childMinGreens, pUnit.myState.stateList,pUnit.stage.id)
+        #           nStage = pUnit.stage
+        #           while not nStage.id in pUnit.childMinGreens:
+        #               pUnit.childUnits.pop(nStage.id, None)
+        #               nStage = nStage.getNextStage()
+        #           del pUnit.childUnits[nStage.id]
+        #           # prune all downstream siblings
+        #           for cUnit in pUnit.childUnits.values():
+        #               # print '  prune ... stage-seq ... {} {}'.format(cUnit.myState.stateList, cUnit.stage.id)
+        #               cUnit.myState.delUnit(cUnit)
+        #       # debug
+        #       if len(pUnit.childUnits) > 0:
+        #           print 'surprise - pUnit.childUnits(len={}) has units!!!'.format(len(pUnit.childUnits))
+        #           # pUnit.childUnits = []
 
-	def exploreNewStatesOld(self):
-		total_states = 0
-		total_links = 0
-		for state in self.newStates:
-			nLinks = state.updateVals(self.elapse, self.curConnIdx, self.connOjbs)
-			total_states += 1
-			total_links += nLinks
-			self.printState(state)
-		self.newStates = []
-		return total_states, total_links
+        # self.jobIdx += 1
+        return nStateExplored, nLinkExplored
+    
 
-	# def chooseState(self):
-	# 	for state in self.newStates:
-	# 		for connIdx, pState in state.parentStates.iteritems():
-	# 			# print 'pState.schedules[connIdx] {} {} '.format(connIdx,pState.schedules)
-	# 			if pState.schedules[connIdx] and connIdx == pState.schedules[connIdx][-1]:
-	# 				self.newStates.remove(state)
-	# 				self.exploreNewState(state)
-	# 				return
-	# 	state = self.newStates.pop()
-	# 	self.exploreNewState(state)
+    def genStateId(self, stateList):
+        id = 0
+        for i in range(len(stateList)):
+            id = id*self.numJobBounds[i]+stateList[i]
+        return id
 
+    def printState(self, state):
+        # retval = 'state: '+str(state.totalVal())+' '+str(state.id)+' '+str(state)
+        retval = 'state: {} ({:05d}) {}'.format(state.totalVal(),state.id, state)
+        if len(state.units) > 0:
+            retval += " pStates:"
+            for stageId in sorted(state.units.keys()):
+                retval += ' {'+ str(stageId) + ': ' + str(state.units[stageId].pState)+'}'
+        pstages = []
+        vals = []
+        ends = []
+        allEnds = []
+        stages = []
+        jobs = []
+        conns = []
+        for stageId in sorted(state.units):
+            unit = state.units[stageId]
+            pstages.append(unit.pStageId)
+            vals.append(unit.value)
+            ends.append(unit.ends[unit.job.conn.idx])   #?
+            allEnds.append(unit.ends.values())
+            if unit.job:
+                jobs.append(unit.job.id)
+                stages.append(unit.stage.id)
+                conns.append(unit.job.conn.idx)
+            else:
+                jobs.append(-1)
+                stages.append(-1)
+                conns.append(-1)
 
-	# generate all states and put them in a sequence (self.states)
-	# for future exploration
-	# note: each state's parents are also generated here
-	# alg complexity = searchSpace
-	# def genAllStates(self):
-	# 	self.initStates()
-	# 	startIdx = 0
-	# 	endIdx = 1
-	# 	for i in range(self.nJobs):
-	# 		for sIdx in range(startIdx,endIdx):
-	# 			parentState = self.states[sIdx]
-	# 			for j in range(self.nRoutes):
-	# 				newState = State.State(list(parentState.stateList))
-	# 				if newState.getVal(j) == self.numJob[j]:
-	# 					continue
-	# 				newState.addVal(j, 1)
-	# 				if not newState in self.states:
-	# 					newState.addParentState(j,parentState)
-	# 					self.states.append(newState)
-	# 				else:
-	# 					idx = self.states.index(newState)
-	# 					self.states[idx].addParentState(j,parentState)
-	# 		startIdx = endIdx
-	# 		endIdx = len(self.states)
+        retval += ' pstages:'+str(pstages)
+        retval += ' stages:'+str(stages)
+        retval += ' vals:'+str(vals)
+        retval += ' ends:'+str(ends)
+        retval += ' allEnds:'+str(allEnds)
+        retval += ' jobs:'+str(jobs)
+        retval += ' conns:'+str(conns)
+        print(retval)
 
-	def printState(self, state):
-		retval = 'state: '+str(state.totalVal())+' '+str(state)
-		if len(state.parentStates) > 0:
-			retval += " parent_states:"
-			for connIdx in state.parentStates.keys():
-				retval += ' {'+ str(connIdx) + ': ' + str(state.parentStates[connIdx])+'}'
-		retval += ' sched:'+str(state.schedules)
-		retval += ' vals:'+str(state.values)
-		retval += ' ends:'+str(state.ends)
-		print retval
-
-	def printStates(self):
-		for state in self.states:
-			self.printState(state)
-		print 'total states: ', len(self.states)
