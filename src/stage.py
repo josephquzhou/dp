@@ -7,10 +7,16 @@ class Stage():
         self.max = max
         self.sfr = sfr
         self.startup = startup
+        self.skippable = skip
         self.conns = connObjList
+        self.cycleConns = []
+        for conn in connObjList:
+            if conn.hasJob:
+                self.cycleConns.append(conn)
+        # print("JJJJ stageId: {} conns: {}".format(id, connObjList))
         for conn in self.conns:
             conn.addStage(self)
-        self.skippable = skip
+
         self.clearance = setup
         self.nextStage = None
         self.jobs = []
@@ -224,6 +230,12 @@ class Stage():
                 job.id, job.start,job.conn.idx)
         return retval
 
+    def toString(self):
+        return 'stage - id:{}\tmin:{}\tmax:{}\tstartup:{}\tclearance:{}\tskip:{}\tconnIdxs:{}\tcycleConnIdxs:{}'.format(
+                self.id, self.min, self.max, self.startup, self.clearance,
+                self.skippable, [conn.idx for conn in self.conns],
+                [conn.idx for conn in self.cycleConns])
+
 # class BetweenStage():
 #   def __init__(self, id, fromStage, toStage, clearanceTime):
 #       self.id = id
@@ -233,7 +245,8 @@ class Stage():
 
 class StageManager():
     def __init__(self, data):
-        self.conns = self.createConnections(len(data['job']['NumJob']))
+        # create conns before stages
+        self.conns = self.createConnections(data['job']['NumJob'])
         connsList = data['phase']['connsList']
         mins = data['phase']['mins']
         maxs = data['phase']['maxs']
@@ -250,10 +263,12 @@ class StageManager():
         # self.startStage = self.stages[5]
         # self.startConn = self.conns[3]
 
-    def createConnections(self, nConn):
+    def createConnections(self, NumJob):
+        nConn = len(NumJob)
         conns = {}
         for i in range(nConn):
-            conn = Connection.Connection(i)
+            hasJob = NumJob[i] > 0
+            conn = Connection.Connection(i,hasJob)
             conns[i] = conn
         return conns
 
@@ -264,9 +279,7 @@ class StageManager():
             stage = self.createStage(conns, stageOrder[i], connList[i], mins[i],
                 maxs[i], sfrs[i], startups[i], setups[i], skips[i])
             stages[stageOrder[i]] = stage
-            print('stage - id:{}\tmin:{}\tmax:{}\tstartup:{}\tclearance:{}\tskip:{}\tconnIdxs:{}'.format(
-                stage.id, stage.min, stage.max, stage.startup, stage.clearance,
-                stage.skippable, [conn.idx for conn in stage.conns]))
+            print (stage.toString())
 
         for idx in range(len(stageOrder)):
             nextIdx = idx + 1

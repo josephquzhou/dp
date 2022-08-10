@@ -69,9 +69,10 @@ class DyProg():
                 # create all valid connections with jobs
                 connection.addJobs(jobs)
                 self.conns[idx] = connection
-        # debug print
+        # debug print conns
         for k in self.conns.keys():
-            print('idx:',k, self.conns[k].toString())
+            print(self.conns[k].toString())
+            # print('idx:',k, self.conns[k].toString())
             
 
     def run(self, old=False):
@@ -82,7 +83,7 @@ class DyProg():
             runDur = 0
             while self.stateManager2.hasNewStates():
                 runS = time.time()
-                subtotal, nLinks = self.stateManager2.exploreNewStatesOld()
+                subtotal, nLinks = self.stateManager2.exploreNewStates()
                 total_states += subtotal
                 total_links += nLinks
                 runDur += time.time() - runS

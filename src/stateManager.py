@@ -7,7 +7,7 @@ class StateManager():
         self.states = []        # all states
         self.parentStates = []  # parent states to gen newStates
         self.newStates = []     # new states
-        self.elapse = elapse
+        self.elapse = elapse    # elapsed time since the start of curStage
         self.curConnIdx = curConnIdx
         self.curConn = conns[curConnIdx]
         self.curStageId = curStage.id
