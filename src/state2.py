@@ -1,165 +1,7 @@
 
 import sys
 import json
-
-class StateUnit():
-    # Each unit must have a job object, except the units of the initState
-    def __init__(self, state, pcIdx, conn, job=None):
-        self.state = state
-        self.pcIdx = pcIdx # idx to its parent
-        self.conn = conn
-        self.job = job
-        # unit values to remember unit state
-        self.stages = {}    #{stageId, stage}
-        self.stageStarts = {}
-        self.ends = {}
-        self.values = {}
-        # pConnIdxs and pStageIds: to remember best parent unit
-        # the values of a unit depends on only one parent
-        # so no need to remember the cIdx of its parent state
-        # the unit and parent state share the same cIdx in the state obj
-        self.pConnIdxs = {}
-        self.pStageIds = {}
-
-        # self.initValues(connStages)
-        # for stageId in conn.cycleStages:
-        #     stage = conn.cycleStages[stageId]
-        #     for conn in stage.cycleConns:
-        #         if not stageId in self.ends:
-        #             self.ends[stageId] = {}
-        #         self.ends[stageId][conn.idx] = 0 
-        #     self.stages[stageId] = stage
-        #     self.ends[stageId] = 0
-        #     self.values[stageId] = -1
-        #     self.pConnIdxs[stageId] = -1
-        #     self.pStageIds[stageId] = -1
-        # assert len(self.stages) > 0, "ERROR - StateUnit for conn {} has NO stage".format(conn.id)
-
-    def initValues(self, connStages):
-        for stageId, stage in connStages.items():
-            for conn in stage.cycleConns:
-                if not stageId in self.ends:
-                    self.ends[stageId] = {}
-                self.ends[stageId][conn.idx] = 0 
-            self.stages[stageId] = stage
-            self.stageStarts[stageId] = 0
-            self.values[stageId] = -1
-            self.pConnIdxs[stageId] = -1
-            self.pStageIds[stageId] = -1
-        assert len(self.stages) > 0, "ERROR - StateUnit for conn {} has NO stage".format(conn.id)
-
-    def getStageEnd(self,stageId):
-        assert stageId in self.ends
-        maxEnd = self.stageStarts[stageId] + self.stages[stageId].min
-        # end = self.ends[stageId]
-        for end in self.ends[stageId].values():
-            if end > maxEnd:
-                maxEnd = end
-        return maxEnd
-
-    def toString(self):
-        # return list(self.stages)
-        s = "unit - connIdx: {}".format(self.conn.idx)
-        s += " stages: {}".format(list(self.stages)) 
-        s += " stageStarts: {}".format(json.dumps(self.stageStarts)) 
-        s += " ends: {}".format(json.dumps(self.ends))
-        s += " values: {}".format(json.dumps(self.values))
-        s += " pConnIdxs: {}".format(json.dumps(self.pConnIdxs))
-        s += " pStageIds: {}".format(json.dumps(self.pStageIds))
-        return s
-
-    # pStageId to StageId
-    # getPermitTime: to get permitTime from my unit's stage to pUnit's stage
-    def getPermitTime(self, elapse, pUnit, pStage, stage,firstPhase=False):
-        pStageId = pStage.id
-        stageId = stage.id
-        minVal = sys.maxsize
-        minEnd = sys.maxsize
-        pConnIdx = pUnit.conn.idx
-        connIdx = self.conn.idx
-
-        if connIdx == pConnIdx:
-            # same conn
-            if stageId == pStageId: 
-                # same stage
-                # print("JJJJ {}".format(pUnit.toString()))
-                # print("JJJJ {}".format(pUnit.state.toString()))
-                # t = pUnit.ends[pStageId][pConnIdx]
-                stageStart = pUnit.stageStarts[pStageId]
-                t = max(stageStart, pUnit.ends[pStageId][pConnIdx])
-            else:
-                # Joe: unnecessary to consider conn overlap
-                # if self.conn in stage.conns:
-                #     # if conn overlaps, use prev stage's conn end
-                #     t = pUnit.ends[pStageId]
-                # else:
-                t = pUnit.getStageEnd(pStageId)
-                stage = pStage.getNextStage()
-                while not self.conn in stage.conns:
-                    t += stage.min + stage.clearance
-                    stage = stage.getNextStage()
-                stageStart = t
-                t += stage.startup
-        else: 
-            # different conn
-            if stageId == pStageId:
-                # same stage
-                t = pUnit.ends[pStageId][connIdx]
-                stageStart = pUnit.stageStarts[pStageId]
-                if stageStart > t:
-                    # first for this stage
-                    t = stageStart + stage.startup
-            else:
-                # different stage
-                t = pUnit.getStageEnd(pStageId) + pUnit.stages[pStageId].clearance
-                stage = pStage.getNextStage()
-                # if self.conn in stage.conns:
-                #     # if conn overlaps, use prev stage's conn end
-                #     t = pUnit.ends[pStageId]
-                # else:
-                #     t = pUnit.ends[pStageId]
-                while not self.conn in stage.conns:
-                    t += stage.min + stage.clearance
-                    stage = stage.getNextStage()
-                stageStart = t
-                t += stage.startup
-        return t, stageStart
-
-    def updateVal(self, elapse, pState):
-        total_links = 0
-        minVal = sys.maxsize
-        minPConnIdx = sys.maxsize
-        minPStageId = sys.maxsize
-        minEnd = 0
-        minStageStart = 0
-        minPUnit = None
-        for stageId, stage in self.stages.items(): 
-            # iter all pState units
-            for pIdx, pUnit in pState.units.items():
-                # iter all pUnit pStageId
-                for pStageId, pStage in pUnit.stages.items():
-                    permitT,stageStart = self.getPermitTime(elapse, pUnit, pStage, stage)
-                    # print("JJJJ permitT: {}".format(permitT))
-                    value, start, end = self.job.calcValue(permitT)
-                    pVal = pUnit.values[pStageId]
-                    if (pVal + value) < minVal:
-                        minPUnit = pUnit
-                        minVal = pVal + value 
-                        minPConnIdx = pIdx
-                        minPStageId = pStageId
-                        minEnd = end
-                        minStageStart = stageStart
-                    total_links += 1
-            self.values[stageId] = minVal
-            self.pStageIds[stageId] = minPStageId
-            self.pConnIdxs[stageId] = minPConnIdx
-            self.stageStarts[stageId] = minStageStart
-            # copy ends from pUnit to remember current state of the stage
-            if minPStageId == stageId:
-                for connIdx in minPUnit.ends[minPStageId]:
-                    self.ends[stageId][connIdx] = minPUnit.ends[minPStageId][connIdx]
-            self.ends[stageId][self.conn.idx] = minEnd
-        return total_links
+import stateUnit2 as StateUnit
 
 class State(object):
     def __init__(self,id,stateList,connObjList,job=None):
@@ -240,21 +82,21 @@ class State(object):
             pState.childStates[cIdx] = self
             # each pState should have a corresponding unit
             conn = self.connObjList[cIdx]
-            self.units[cIdx] = StateUnit(self,cIdx,conn,job)
+            self.units[cIdx] = StateUnit.StateUnit(self,cIdx,conn,job)
             self.units[cIdx].initValues(conn.cycleStages)
 
-    # key function in dp
+    # KEY function in dp
     # update vals of 'this' state according to parent states
     # algorithm complexity = searchSpace * nConn^2 
     # the alg complexity is the same as in xiao-feng's paper
-    def updateVals(self, elapse, curConnIdx, connObjList):
+    def updateVals(self, curConnIdx, connObjList):
         total_links = 0
         # One parentState determines one unit's values
         for cIdx, pState in self.parentStates.items():
             # assert len(pState.units) > 0
             # get the unit whose values will be updated by the pState
             unit = self.units[cIdx]
-            total_links += unit.updateVal(elapse, pState)
+            total_links += unit.updateVal(pState)
         return total_links
 
 

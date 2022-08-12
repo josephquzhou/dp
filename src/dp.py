@@ -3,6 +3,7 @@ import json
 import job as Job
 import state as State
 import stage as Stage
+import stageManager as StageManager
 import connection as Connection
 import stateManager as StateManager
 import stateManager2 as StateManager2
@@ -25,26 +26,27 @@ class DyProg():
             self.JobPressureWeight = data['job']['PressureWeight']
         else:
             self.JobPressureWeight= [0.5]*len(data['job']['JobStart'])
-        self.curConn = data['job']['curConn']
-        self.curStage = data['job']['curStage']
+        self.curConnIdx = data['job']['curConn']
+        self.curStageId = data['job']['curStage']
         self.elapse = data['job']['elapse']
 
         # jobIdx: 0, 1, 2, ...
         self.jobs = dict()      # {jobIdx: jobObj}
         # connIdx: 0, 1, 2, ... (change sequence of conns)
         self.conns = dict()     # {connIdx: connObj}
-        self.stageManager = Stage.StageManager(data)
+        self.stageManager = StageManager.StageManager(data)
         self.init()
         if old:
-            self.stateManager2 = StateManager2.StateManager(self.elapse,self.curConn,
-                self.stageManager.stages[self.curStage], self.conns)
+            self.stateManager2 = StateManager2.StateManager(self.elapse,self.curConnIdx,
+                self.stageManager.stages[self.curStageId], self.conns)
         else:
-            self.stateManager = StateManager.StateManager(self.elapse,self.curConn,
-                self.stageManager.stages[self.curStage], self.conns)
+            self.stateManager = StateManager.StateManager(self.elapse,self.curConnIdx,
+                self.stageManager.stages[self.curStageId], self.conns)
         self.solution = []
 
     # init self.jobs and self.conns
     def init(self):
+        print("\ndp.init() ...\n")
         # note: only connections with jobs are added to self.conns
         jobIdx = 0
         for idx in range(len(self.NumJob)):
@@ -99,8 +101,8 @@ class DyProg():
                 [x.id for x in self.stateManager.stageList]))
 
         print('total jobs: {}  total conns: {}'.format(sum(self.NumJob), len(self.conns)))
-        print('total explored states: {}     links: {}'.format(total_states, total_links))
-        print('total run duration: {:.3f} milliseconds'.format(runDur*1000))
+        print('total_explored_states: {}     total_links: {}'.format(total_states, total_links))
+        print('total_run_duration: {:.3f} milliseconds'.format(runDur*1000))
 
     def getSolution(self,old=False):
         if old:

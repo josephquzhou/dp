@@ -8,6 +8,9 @@ July 13, 2022
 ## dp/2d_1 branch
 for further developing 2d dp
 
+## v1.0
+wrap up work in 2020
+
 ## v1.1 
 first working version of dp/2d
 August 10, 2022

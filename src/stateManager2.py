@@ -1,8 +1,10 @@
 import sys
 import state2 as State
+import stateUnit2 as StateUnit
 
 class StateManager():
-    def __init__(self,elapse,curConn,curStage, conns):
+    def __init__(self,elapse,curConnIdx,curStage, conns):
+        print("\nStateManager.__init__() ...\n")
         self.states = []        # all states
         self.parentStates = []  # parent states to gen newStates
         self.newStates = []     # new states
@@ -17,13 +19,17 @@ class StateManager():
             self.numJob.append(jobLen)
             self.numJobBounds.append(jobLen+1)
             self.connObjs.append(conns[conn])
-            if conn == curConn:
+            if conn == curConnIdx:
                 self.cCIdx = len(self.connObjs) - 1
         self.nJobs = sum(self.numJob)   # total num of jobs
         self.nRoutes = len(self.numJob) # total num of routes (conns/phases/stages)
         self.jobIdx = 0
         self.stateIdx = 0
         self.pruneOn = True
+        print('curStageId: {}'.format(curStage.id))
+        # Joe: it seems that curConnIdx is unnecessary
+        print('curConnIdx: {}'.format(curConnIdx))
+        print('elapse: {}'.format(elapse))
         print('numJob: ', self.numJob)
         self.initStates(curStage)
 
@@ -40,9 +46,10 @@ class StateManager():
             if curStageId in conn.stages.keys():
                 # init unit has only one stage (curStage)
                 # connStages = {curStageId: curStage}
-                unit = State.StateUnit(initState,None,conn)
+                unit = StateUnit.StateUnit(initState,None,conn)
                 unit.stages[curStageId] = curStage
-                unit.stageStarts[curStageId] = 0
+                # unit.stageStarts[curStageId] = 0
+                unit.stageStarts[curStageId] = -1*self.elapse
                 for conn in curStage.cycleConns:
                     if not curStageId in unit.ends:
                         unit.ends[curStageId] = {}
@@ -108,7 +115,7 @@ class StateManager():
         total_states = 0
         total_links = 0
         for state in self.newStates:
-            nLinks = state.updateVals(self.elapse, self.cCIdx, self.connObjs)
+            nLinks = state.updateVals(self.cCIdx, self.connObjs)
             print(state.toString())
             total_states += 1
             total_links += nLinks
@@ -127,8 +134,9 @@ class StateManager():
         retval += ' ends:'+str(state.ends)
         print(retval)
 
-    # convert stateList to stateId
-    # e.g. [0,0,1] to 1, [1,0,1] to 13
+    #################################
+    # generate stateId from stateList
+    # e.g. [0,0,1] -> 1, [1,0,1] -> 13
     #      numJobBounds=[2+1,2+1,3+1]
     def genStateId(self, stateList):
         id = 0
