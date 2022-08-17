@@ -21,20 +21,6 @@ class StateUnit():
         self.pConnIdxs = {}
         self.pStageIds = {}
 
-        # self.initValues(connStages)
-        # for stageId in conn.cycleStages:
-        #     stage = conn.cycleStages[stageId]
-        #     for conn in stage.cycleConns:
-        #         if not stageId in self.ends:
-        #             self.ends[stageId] = {}
-        #         self.ends[stageId][conn.idx] = 0 
-        #     self.stages[stageId] = stage
-        #     self.ends[stageId] = 0
-        #     self.values[stageId] = -1
-        #     self.pConnIdxs[stageId] = -1
-        #     self.pStageIds[stageId] = -1
-        # assert len(self.stages) > 0, "ERROR - StateUnit for conn {} has NO stage".format(conn.id)
-
     def initValues(self, connStages):
         for stageId, stage in connStages.items():
             for conn in stage.cycleConns:
@@ -84,9 +70,6 @@ class StateUnit():
             # same conn
             if stageId == pStageId: 
                 # same stage
-                # print("JJJJ {}".format(pUnit.toString()))
-                # print("JJJJ {}".format(pUnit.state.toString()))
-                # t = pUnit.ends[pStageId][pConnIdx]
                 stageStart = pUnit.stageStarts[pStageId]
                 t = max(stageStart, pUnit.ends[pStageId][pConnIdx])
             else:
@@ -96,10 +79,7 @@ class StateUnit():
                 #     t = pUnit.ends[pStageId]
                 # else:
                 t = pUnit.getStageEnd(pStageId)
-                stage = pStage.getNextStage()
-                while not self.conn in stage.conns:
-                    t += stage.min + stage.clearance
-                    stage = stage.getNextStage()
+                t = self.getNextStageStart(t, self.conn, pStage)
                 stageStart = t
                 t += stage.startup
         else: 
@@ -114,18 +94,65 @@ class StateUnit():
             else:
                 # different stage
                 t = pUnit.getStageEnd(pStageId) + pUnit.stages[pStageId].clearance
-                stage = pStage.getNextStage()
-                # if self.conn in stage.conns:
-                #     # if conn overlaps, use prev stage's conn end
-                #     t = pUnit.ends[pStageId]
-                # else:
-                #     t = pUnit.ends[pStageId]
-                while not self.conn in stage.conns:
-                    t += stage.min + stage.clearance
-                    stage = stage.getNextStage()
+                t = self.getNextStageStart(t, self.conn, pStage)
                 stageStart = t
                 t += stage.startup
         return t, stageStart
+
+    # def scheduleJob(self, pUnit, pStage, stage,firstPhase=False):
+    #     pStageId = pStage.id
+    #     stageId = stage.id
+    #     minVal = sys.maxsize
+    #     minEnd = sys.maxsize
+    #     pConnIdx = pUnit.conn.idx
+    #     connIdx = self.conn.idx
+
+    #     if connIdx == pConnIdx:
+    #         # same conn
+    #         if stageId == pStageId: 
+    #             # same stage
+    #             stageStart = pUnit.stageStarts[pStageId]
+    #             stageMaxEnd = stageStart + stage.max
+    #             t = max(stageStart, pUnit.ends[pStageId][pConnIdx])
+    #             value, start, end = self.job.calcValue(t)
+    #             if end > stageMaxEnd:
+    #                 # not enough time
+    #                 if self.conn in 
+    #                 pass???????????????? same stage even conn in the following stage??
+    #             elif start > stageMaxEnd:
+    #                 #split
+    #                 pass
+                
+    #                 self.getNextStageStart(t, self.conn, stage)
+
+    #         else:
+    #             t = pUnit.getStageEnd(pStageId)
+    #             t = self.getNextStageStart(t, self.conn, pStage)
+    #             stageStart = t
+    #             t += stage.startup
+    #     else: 
+    #         # different conn
+    #         if stageId == pStageId:
+    #             # same stage
+    #             t = pUnit.ends[pStageId][connIdx]
+    #             stageStart = pUnit.stageStarts[pStageId]
+    #             if stageStart > t:
+    #                 # first for this stage
+    #                 t = stageStart + stage.startup
+    #         else:
+    #             # different stage
+    #             t = pUnit.getStageEnd(pStageId) + pUnit.stages[pStageId].clearance
+    #             t = self.getNextStageStart(t, self.conn, stage)
+    #             stageStart = t
+    #             t += stage.startup
+    #     return stageStart, jobStart, jobEnd, value
+
+    def getNextStageStart(self, t, conn, pStage):
+        stage = pStage.getNextStage()
+        while not conn in stage.conns:
+            t += stage.min + stage.clearance
+            stage = stage.getNextStage()
+        return t
 
     def updateVal(self, pState):
         total_links = 0
@@ -141,8 +168,15 @@ class StateUnit():
                 # iter all pUnit pStageId
                 for pStageId, pStage in pUnit.stages.items():
                     permitT,stageStart = self.getPermitTime(pUnit, pStage, stage)
-                    # print("JJJJ permitT: {}".format(permitT))
                     value, start, end = self.job.calcValue(permitT)
+                    # max-green constraint
+                    # if start > stageStart + stage.max:
+                    # # if end > stageStart + stage.max:
+                    #     print('   max-green - {}-({})>{} stage={} job_end:{} > stage_start:{} + stage_max:{}'.format(
+                    #         pState.stateList,cIdx,self.stateList,stage.id,end,
+                    #         stageStart,stage.max))
+                    #     total_links += 1
+                    #     continue
                     pVal = pUnit.values[pStageId]
                     if (pVal + value) < minVal:
                         minPUnit = pUnit

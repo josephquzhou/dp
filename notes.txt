@@ -1,0 +1,8 @@
+to-do list
+1. dataset with overlap connections
+2. add max green constraint
+
+August 17, 2022
+stopped working on 2d dp because
+1. it cannot handle split jobs
+2. it is seemingly not able to improve performance (achieve same performance at most) 
